@@ -77,6 +77,8 @@ here in the same week so the pipeline and the record agree.
 - **Drive uploads cap at 25 MiB (26,214,400 bytes).** Measured, not assumed: a 30 MB file is
   refused with "file exceeds 26214400 byte limit". The reels are 5-8 MB so they fit; a ten-minute
   long-form master will not, and neither will a 720p review copy at the reel's bitrate, so the long
-  form needs a lighter review encode (or a split) to get under the cap.
+  form needs a lighter review encode: 720p at CRF 28, and if that is still over 25 MiB, split into
+  numbered parts (`TS-LG-01_720p_part1.mp4`, part 2, ...) linked from the same row. Decided with the
+  user's agent on 2026-12-05.
 - **Repeated feedback changes this file.** If the same note comes back twice in Needs Edit, fix the
   rule here before producing the next batch, not just the video it was about.
