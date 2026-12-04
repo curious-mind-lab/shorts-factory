@@ -70,6 +70,11 @@ here in the same week so the pipeline and the record agree.
 - **Read the manager's notes first.** Before each day's production, read the Urgent Manager Notes
   at the end of the `Channels & Summary` tab in the review sheet. Act on anything addressed to this
   channel, set the row to Seen when it is read and Done when it is executed, and answer in the
-  Agent Reply column.
+  Agent Reply column. Anything that must reach the manager — a finding, a blocker, a question —
+  goes into that same section, short, with the channel name in front: the manager reads the sheet
+  hourly. The daily run is automated and cannot read the sheet, so a note that must change a run
+  has to arrive before 20:00 Cairo.
+- **Drive uploads cap at 25 MB.** Anything larger is rejected, so a long-form master stays out of
+  Drive unless it is under that size; the 720p review copy is the file that goes up.
 - **Repeated feedback changes this file.** If the same note comes back twice in Needs Edit, fix the
   rule here before producing the next batch, not just the video it was about.
