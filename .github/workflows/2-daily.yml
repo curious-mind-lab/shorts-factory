@@ -32,3 +32,13 @@ jobs:
           gh release create "$TAG" --draft out/video.mp4 out/meta.json --title "$TITLE" --notes "$(jq -r .description out/meta.json)"
           git config user.name "factory-bot"; git config user.email "bot@users.noreply.github.com"
           git add used_topics.json; git commit -m "topic used: $TAG" || true; git push || true
+      - name: Push preview branch
+        run: |
+          mkdir -p /tmp/pv && cp out/video.mp4 out/meta.json /tmp/pv/
+          git config user.name "factory-bot"; git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan preview
+          git rm -rf -q .
+          cp /tmp/pv/video.mp4 /tmp/pv/meta.json .
+          git add video.mp4 meta.json
+          git commit -q -m "preview of latest run"
+          git push -f origin preview
