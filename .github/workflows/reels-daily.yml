@@ -1,0 +1,119 @@
+name: daily-quran-reel
+
+# One reel a day at 8 PM Cairo time. GitHub cron is UTC only, so two crons fire and the gate job
+# keeps whichever one lands on 20:00 in Cairo (UTC+2 in winter, UTC+3 in Egyptian summer DST).
+on:
+  workflow_dispatch:
+    inputs:
+      surah:
+        description: "Force a surah number 1-114. Leave empty to continue the rotation."
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 17 * * *"
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-quran-reel
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          H=$(python3 -c "from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo('Africa/Cairo')).hour)")
+          echo "Cairo hour now: $H"
+          if [ "$H" = "20" ]; then echo "run=true" >> "$GITHUB_OUTPUT"
+          else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+
+  reel:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check tooling
+        run: |
+          ffmpeg -version | head -1
+          fc-list | grep -i amiri | head -2
+
+      - name: Render reel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.surah }}" ]; then ARGS="--surah ${{ inputs.surah }}"; fi
+          python3 reels/render.py $ARGS
+
+      - name: Show what was built
+        run: |
+          cat out/meta.json | head -40
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 out/video.mp4
+
+      - name: Upload to YouTube (private)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 reels/upload_youtube.py
+
+      - name: Keep the files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_number }}
+          path: |
+            out/video.mp4
+            out/meta.json
+            out/youtube.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      # Same plumbing as the shorts-factory preview branch: the latest reel is fetchable without
+      # logging in to GitHub. Done from a throwaway clone so the main checkout stays clean.
+      - name: Publish preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP"
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pv
+          cd pv
+          git checkout -q --orphan reels-preview
+          git rm -rqf . || true
+          cp "$GITHUB_WORKSPACE/out/video.mp4" video.mp4
+          cp "$GITHUB_WORKSPACE/out/meta.json" meta.json
+          git config user.name "reel-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add video.mp4 meta.json
+          git commit -q -m "reel ${GITHUB_RUN_NUMBER}"
+          git push -q -f origin reels-preview
+          echo "preview: https://github.com/${GITHUB_REPOSITORY}/tree/reels-preview"
+
+      # Only after a successful upload, so a failed day is retried instead of skipped.
+      - name: Save rotation state
+        run: |
+          set -e
+          cp out/state_next.json reels/state.json
+          git config user.name "reel-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add reels/state.json
+          git diff --staged --quiet || git commit -m "reel: advance rotation ($(date -u +%Y-%m-%d))"
+          git push
