@@ -208,75 +208,41 @@ def ts(t):
 
 
 FONT_FILE = FONTS / "Amiri-Regular.ttf"
-TARGET_W = 900         # aim: verse line at 83% of the 1080 px frame
-MIN_W = 648            # never below 60%
-VERSE_H = 900
-
-
-def _ink_width(png):
-    from PIL import Image
-    im = Image.open(png).convert("L")
-    box = im.point(lambda v: 255 if v > 40 else 0).getbbox()
-    return (box[2] - box[0]) if box else 0
-
-
-def probe_scale(text):
-    """PIL measures Amiri without Arabic shaping, so its widths are not the widths libass draws.
-    Render this exact text once at size 100 on black, measure the ink, and return the factor that
-    converts a PIL width into a rendered width."""
-    ass = WORK / "probe.ass"
-    ass.write_text("\n".join([
-        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "",
-        "[V4+ Styles]",
-        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,"
-        "Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,"
-        "MarginL,MarginR,MarginV,Encoding",
-        "Style: P,Amiri,100,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1",
-        "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
-        f"Dialogue: 0,0:00:00.00,0:00:02.00,P,,0,0,0,,{text}"]), encoding="utf-8")
-    png = WORK / "probe.png"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
-                    "color=c=black:s=1080x1920", "-frames:v", "1", "-vf",
-                    f"subtitles={ass}:fontsdir={FONTS}", str(png)], check=True)
-    act = _ink_width(png)
-    pil = ImageFont.truetype(str(FONT_FILE), 100).getlength(text) or 1.0
-    return act / pil
+VERSE_W = 950          # px of the 1080 wide frame the verse may use (~88%)
+VERSE_H = 900          # px it may use vertically
 
 
 def fit_verse(text):
-    """Fewest lines first, then the largest size that still fits, measured against rendered ink.
+    """Largest size at which the ayah fills most of the width in at most 3 lines.
 
-    A short ayah stays on one line and grows until it is near TARGET_W; only when a single line
-    cannot reach the target does it wrap, at a size that keeps the block inside the frame.
-    Returns (size, [lines], measured_ink_width_px)."""
-    k = probe_scale(text)
-    cands = []
-    for size in range(460, 66, -2):
+    Returns (font_size, [line, ...]). Measured with the same Amiri file libass renders with, so the
+    wrap on screen is the wrap computed here, not libass's own guess.
+    """
+    max_lines = 4 if len(text) > 190 else 3
+    for size in range(210, 66, -4):
         f = ImageFont.truetype(str(FONT_FILE), size)
         words = text.split()
         lines, cur, ok = [], "", True
         for w in words:
             trial = (cur + " " + w).strip()
-            if f.getlength(trial) * k <= TARGET_W:
+            if f.getlength(trial) <= VERSE_W:
                 cur = trial
                 continue
             if cur:
                 lines.append(cur)
             cur = w
-            if f.getlength(w) * k > TARGET_W:
+            if f.getlength(w) > VERSE_W:
                 ok = False
                 break
         if not ok:
             continue
         if cur:
             lines.append(cur)
-        if len(lines) > 3 or len(lines) * size * 1.34 > VERSE_H:
+        if len(lines) > max_lines or len(lines) * size * 1.34 > VERSE_H:
             continue
-        cands.append((size, lines, int(max(f.getlength(l) * k for l in lines))))
-    if not cands:
-        return 66, [text], 0
-    fewest = min(len(c[1]) for c in cands)
-    return max((c for c in cands if len(c[1]) == fewest), key=lambda c: c[0])
+        return size, lines
+    ImageFont.truetype(str(FONT_FILE), 66)
+    return 66, [text]
 
 
 def build_ass(ar, picked, offsets, total, path):
@@ -290,24 +256,21 @@ def build_ass(ar, picked, offsets, total, path):
              "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,"
              "Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,"
              "Alignment,MarginL,MarginR,MarginV,Encoding",
-             "Style: Head,Amiri,112,&H00F2E6C2,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,6,4,8,60,60,150,1",
+             "Style: Head,Amiri,74,&H00F2E6C2,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,5,3,8,70,70,170,1",
              "Style: Ayah,Amiri,146,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
              "1,8,5,5,64,64,0,1",
-             "Style: Foot,Amiri,78,&H00EAEAEA,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,5,3,2,60,60,110,1", "",
+             "Style: Foot,Amiri,52,&H00EAEAEA,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,4,2,2,70,70,120,1", "",
              "[Events]",
              "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
     lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Head,,0,0,0,,{head}")
     lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Foot,,0,0,0,,"
                  f"تلاوة: مشاري راشد العفاسي")
-    sizes, widths = [], []
+    sizes = []
     for (a, _p, d), off in zip(picked, offsets):
-        size, wrapped, width = fit_verse(a["_display"])
+        size, wrapped = fit_verse(a["_display"])
         sizes.append(size)
-        widths.append(width)
-        print(f"[fit] ayah {a['numberInSurah']}: size {size}, {len(wrapped)} line(s), "
-              f"ink {width}px = {100 * width / 1080:.0f}% of frame width")
         style = "Ayah" if size == 146 else f"Ayah{size}"
         body = "\\N".join(wrapped)
         lines.append(f"Dialogue: 0,{ts(max(0.0, off - 0.30))},{ts(off + d + 0.15)},{style},,0,0,0,,"
