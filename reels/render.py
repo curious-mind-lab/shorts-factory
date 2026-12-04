@@ -36,7 +36,7 @@ def audio_urls(surah_no, ayah):
         urls.sort(key=lambda u: 0 if u[0] == good else 1)
     return urls
 
-LEAD = 0.8            # silence before the first ayah
+LEAD = 0.3            # silence before the first ayah: no intro, the verse is the hook
 GAP = 0.35            # silence between ayahs
 TAIL = 0.9            # silence after the last ayah
 SEG_MIN, SEG_MAX = 12.0, 60.0      # a whole short surah, or a contiguous slice of a long one
@@ -154,10 +154,10 @@ def plan_candidates(state, force_surah=None):
         yield ORDER[(start + k) % n], (cursor if k == 0 else 1), None
 
 
-def advance(state, surah, first_ayah, last_ayah, total_ayahs):
+def advance(state, surah, first_ayah, last_ayah, total_ayahs, title=None):
     state["published"] = (state.get("published") or [])[-400:] + [
         {"surah": surah, "first_ayah": first_ayah, "last_ayah": last_ayah,
-         "on": time.strftime("%Y-%m-%d")}]
+         "title": title, "on": time.strftime("%Y-%m-%d")}]
     if last_ayah >= total_ayahs:
         state["order_index"] = (state.get("order_index", 0) + 1) % len(ORDER)
         state["ayah_cursor"] = 1
@@ -670,6 +670,9 @@ META_PROMPT = """أنت تكتب بيانات (metadata) لمقطع قرآن ق�
 نص الآيات كما هو من المصدر (لا تعد كتابته): 
 {ayahs}
 
+عناوين استُخدمت قبلًا على القناة (لا تكرر فكرتها ولا صيغتها، واقترح زاوية مختلفة):
+{previous}
+
 اكتب JSON فقط، بلا أي شرح، بالمفاتيح التالية:
 "title_ar": عنوان عربي 25–70 حرفًا، يحتوي اسم السورة، بلا مبالغة وبلا وعود.
 "line_ar": سطر عربي واحد حتى 90 حرفًا يصف المقطع وصفًا عامًا (تلاوة، صوت، هدوء). لا تفسير ولا حكم شرعي.
@@ -683,6 +686,14 @@ META_PROMPT = """أنت تكتب بيانات (metadata) لمقطع قرآن ق�
 - لا وعود دينية: لا شفاء، لا رزق، لا مغفرة، لا فضل مخصوص.
 - لا تذكر أرقامًا غير أرقام الآيات المذكورة أعلاه.
 """
+
+
+def normalise_title(t):
+    """Compare titles by their Arabic letters only: spacing, diacritics and punctuation do not
+    make a title new."""
+    t = unicodedata.normalize("NFKD", t or "")
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return " ".join(re.findall(r"[\u0621-\u064A]+", t))
 
 
 def arabic_ok(text, ayah_texts):
@@ -717,14 +728,15 @@ def fallback_meta(ar, first, last):
     }
 
 
-def gemini_meta(ar, picked, first, last):
+def gemini_meta(ar, picked, first, last, previous=()):
     key = gemini_keys()
     if not key:
         print("[meta] GEMINI_API_KEY missing; template metadata", file=sys.stderr)
         return fallback_meta(ar, first, last)
     ayah_texts = [a["text"] for a, _p, _d in picked]
     prompt = META_PROMPT.format(surah_ar=ar["name"], number=ar["number"], first=first, last=last,
-                                ayahs="\n".join(ayah_texts))
+                                ayahs="\n".join(ayah_texts),
+                                previous="\n".join(f"- {t}" for t in previous if t) or "- (لا يوجد)")
     for model in gemini_models(key):
         for attempt in range(2):
             try:
@@ -754,6 +766,9 @@ def gemini_meta(ar, picked, first, last):
                     why = arabic_ok(val, ayah_texts)
                     if why:
                         problems.append(f"{field}: {why}")
+            if not problems and normalise_title(m.get("title_ar", "")) in {
+                    normalise_title(t) for t in previous if t}:
+                problems.append("title repeats an earlier one")
             if problems:
                 print(f"[meta] {model} rejected: {problems}", file=sys.stderr)
                 prompt += "\n\nحاولة سابقة رُفضت للأسباب: " + "; ".join(problems)
@@ -834,7 +849,8 @@ def main(argv):
     print(f"[render] {vd:.1f}s {video.stat().st_size / 1e6:.1f} MB")
     verify_video(video, picked, offsets)
 
-    meta = gemini_meta(ar, picked, first, last)
+    previous = [e.get("title") for e in (state.get("published") or [])][-30:]
+    meta = gemini_meta(ar, picked, first, last, previous)
     desc = build_description(meta, ar, picked, first, last)
     out_meta = {
         "title": meta["title_ar"][:100],
@@ -860,7 +876,7 @@ def main(argv):
     }
     (OUT / "meta.json").write_text(json.dumps(out_meta, ensure_ascii=False, indent=2),
                                    encoding="utf-8")
-    nxt = advance(state, number, first, last, ar["numberOfAyahs"])
+    nxt = advance(state, number, first, last, ar["numberOfAyahs"], meta["title_ar"])
     (OUT / "state_next.json").write_text(json.dumps(nxt, ensure_ascii=False, indent=2),
                                          encoding="utf-8")
     print(json.dumps({k: out_meta[k] for k in ("title", "surah_name_ar", "ayah_first",

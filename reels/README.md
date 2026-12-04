@@ -40,3 +40,27 @@ unreachable the run fails; there is no generated fallback text anywhere in this 
     GEMINI_API_KEY=... PIXABAY_API_KEY=... python3 reels/render.py --surah 112
 
 Without the keys it still renders: template metadata and a procedural glow background.
+
+## Channel rules (تلاوة وسكينة)
+
+These are the user's standing rules for this channel. They are part of the pipeline, not advice.
+
+- **Identity is fixed.** Amiri, Uthmani text from AlQuran Cloud, white verse on the dark scrim,
+  head line = surah name and ayah range, foot line = reciter, ayah number in the corner (long
+  form only). Backgrounds come from the same pool every day. Nothing about this look changes
+  from video to video.
+- **No intro on a short.** `LEAD = 0.3`: the recitation starts almost immediately and the verse is
+  the hook of the first three seconds.
+- **Titles never repeat.** `normalise_title()` compares titles on Arabic letters only, the last 30
+  titles are passed into the metadata prompt, and a model answer that repeats one is rejected and
+  retried. The title is stored in `state.json` with each entry so the next run knows it.
+- **Descriptions use one template.** Verse text with its numbers, then `سورة X — الآيات a–b` (long)
+  or `English (n) — الآيات a–b` (short), the Sahih translation, and the source + reciter line:
+  `النص القرآني: AlQuran Cloud (quran-uthmani) · التلاوة: مشاري راشد العفاسي`.
+- **Review Queue before publishing.** Every video gets a row (Item ID `TS-SH-nn` for shorts) before
+  it is reviewed. Drive gets `<ItemID>_720p.mp4` for review and `<ItemID>_1080p.mp4` as the master,
+  in the channel's dated folder. A long video also needs a thumbnail image in the same folder.
+  Status goes Pending Review → Approved → Published, and Published is set only after the live video
+  is verified public.
+- **Repeated feedback changes this file.** If the same note comes back twice in Needs Edit, fix the
+  rule here before producing the next batch, not just the video it was about.
