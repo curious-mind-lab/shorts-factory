@@ -1,5 +1,11 @@
 {
-  "order_index": 0,
+  "order_index": 1,
   "ayah_cursor": 1,
-  "published": []
+  "published": [
+    {
+      "surah": 1,
+      "last_ayah": 7,
+      "on": "2026-12-04"
+    }
+  ]
 }
