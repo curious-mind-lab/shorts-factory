@@ -67,5 +67,9 @@ here in the same week so the pipeline and the record agree.
   in the channel's dated folder. A long video also needs a thumbnail image in the same folder.
   Status goes Pending Review → Approved → Published, and Published is set only after the live video
   is verified public.
+- **Read the manager's notes first.** Before each day's production, read the Urgent Manager Notes
+  at the end of the `Channels & Summary` tab in the review sheet. Act on anything addressed to this
+  channel, set the row to Seen when it is read and Done when it is executed, and answer in the
+  Agent Reply column.
 - **Repeated feedback changes this file.** If the same note comes back twice in Needs Edit, fix the
   rule here before producing the next batch, not just the video it was about.
