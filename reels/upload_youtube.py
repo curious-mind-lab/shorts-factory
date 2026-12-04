@@ -63,6 +63,23 @@ def send_bytes(url, path, token):
         return json.loads(r.read())
 
 
+def expected_channel():
+    """The reel channel. An account can hold several channels, so the OAuth token decides where an
+    upload lands - never trust that: refuse to upload unless the token is bound to this channel."""
+    return os.environ.get("YT_CHANNEL_ID", "").strip()
+
+
+def token_channel(token):
+    req = urllib.request.Request(
+        "https://www.googleapis.com/youtube/v3/channels?part=id,snippet&mine=true",
+        headers={"Authorization": "Bearer " + token})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        items = json.loads(r.read()).get("items", [])
+    if not items:
+        return None, None
+    return items[0]["id"], items[0].get("snippet", {}).get("title")
+
+
 def check(token, vid):
     req = urllib.request.Request(
         f"https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id={vid}",
@@ -75,12 +92,29 @@ def check(token, vid):
     return item["snippet"]["title"], item["status"]["privacyStatus"]
 
 
+def video_channel(token, vid):
+    req = urllib.request.Request(
+        f"https://www.googleapis.com/youtube/v3/videos?part=snippet&id={vid}",
+        headers={"Authorization": "Bearer " + token})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        items = json.loads(r.read()).get("items", [])
+    return (items[0]["snippet"].get("channelId") if items else None), None
+
+
 def main():
     video = OUT / "video.mp4"
     meta = json.loads((OUT / "meta.json").read_text(encoding="utf-8"))
     if not video.exists():
         sys.exit("::error::out/video.mp4 missing")
     token = access_token()
+    want = expected_channel()
+    got, title = token_channel(token)
+    if not got:
+        sys.exit("::error::the OAuth token is not bound to any YouTube channel")
+    print(f"[yt] token is bound to {got} ({title})")
+    if want and got != want:
+        sys.exit(f"::error::token is bound to {got} but the reel channel is {want}. "
+                 f"Refusing to upload: the reel would land on the wrong channel.")
     url = start_upload(token, meta, video.stat().st_size)
     print(f"[yt] uploading {video.stat().st_size / 1e6:.1f} MB as {PRIVACY}")
     try:
@@ -91,6 +125,9 @@ def main():
     if not vid:
         sys.exit(f"::error::upload returned no video id: {json.dumps(res)[:400]}")
     title, privacy = check(token, vid)
+    got2, _ = video_channel(token, vid)
+    if want and got2 != want:
+        sys.exit(f"::error::uploaded video {vid} landed on channel {got2}, expected {want}")
     if privacy != PRIVACY:
         sys.exit(f"::error::privacy is {privacy}, expected {PRIVACY}")
     print(f"[yt] https://youtu.be/{vid} | {privacy} | {title}")
