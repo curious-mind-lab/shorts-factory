@@ -151,6 +151,8 @@ def build_ass(ar, picked, offsets, total, path):
              "1,5,3,8,48,48,60,1",
              "Style: Ayah,Amiri,132,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
              "1,6,4,5,48,48,0,1",
+             "Style: Num,Amiri,56,&H00F2E6C2,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,4,2,9,48,48,0,1",
              "Style: Foot,Amiri,64,&H00EAEAEA,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
              "1,4,2,2,48,48,44,1", "",
              "[Events]",
@@ -169,6 +171,8 @@ def build_ass(ar, picked, offsets, total, path):
         y = POS_Y + (POS_Y - cy)
         print(f"[fit] ayah {a['numberInSurah']}: size {size}, {len(wrapped)} line(s), "
               f"ink {w}px = {100 * w / W:.0f}% of width, centre y {cy:.0f}->{POS_Y}")
+        lines.append(f"Dialogue: 1,{short.ts(max(0.0, off - 0.30))},{short.ts(off + d + 0.20)},"
+                     f"Num,,0,0,0,,{{\\an9\\pos(1848,58)}}الآية {ar_digits(a['numberInSurah'])}")
         style = "Ayah" if size == 132 else f"Ayah{size}"
         lines.append(f"Dialogue: 0,{short.ts(max(0.0, off - 0.30))},{short.ts(off + d + 0.20)},"
                      f"{style},,0,0,0,,{{\\an5\\pos({POS_X},{y:.0f})\\fad(260,260)}}{body}")
