@@ -66,7 +66,11 @@ def send_bytes(url, path, token):
 def expected_channel():
     """The reel channel. An account can hold several channels, so the OAuth token decides where an
     upload lands - never trust that: refuse to upload unless the token is bound to this channel."""
-    return os.environ.get("YT_CHANNEL_ID", "").strip()
+    v = os.environ.get("YT_CHANNEL_ID", "").strip()
+    if not v:
+        sys.exit("::error::YT_CHANNEL_ID is not set - refusing to upload without knowing which "
+                 "channel the token must be bound to.")
+    return v
 
 
 def token_channel(token):
