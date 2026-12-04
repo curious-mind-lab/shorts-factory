@@ -57,14 +57,19 @@ def main():
         print("[publish] already public")
         return
 
-    status = dict(v["status"])
-    status["privacyStatus"] = "public"
-    body = json.dumps({"id": vid, "status": status}).encode()
+    st = v["status"]
+    body = json.dumps({"id": vid, "status": {
+        "privacyStatus": "public",
+        "license": st.get("license", "youtube"),
+        "embeddable": st.get("embeddable", True),
+        "publicStatsViewable": st.get("publicStatsViewable", True),
+        "selfDeclaredMadeForKids": st.get("selfDeclaredMadeForKids", False),
+    }}).encode()
     req = urllib.request.Request(f"{API}/videos?part=status", data=body, method="PUT",
                                  headers={"Authorization": "Bearer " + tok,
                                           "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        json.loads(r.read())
+        print("[publish] api said:", r.read().decode()[:400])
 
     after = get(tok, f"/videos?part=status&id={vid}")["items"][0]["status"]["privacyStatus"]
     print(f"[publish] after: {after}")
