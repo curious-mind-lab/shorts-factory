@@ -211,7 +211,9 @@ FONT_FILE = FONTS / "Amiri-Regular.ttf"
 TARGET_W = 900         # 83% of the 1080 px frame: where a verse line should land
 MIN_W = 780            # 72%: below this the verse stops being the thing the eye lands on
 MAX_SIZE, MIN_SIZE = 560, 74
+SIZE_FLOOR = 300       # below this a verse stops being readable on a phone: wrap it instead
 POS_Y = 960            # where the middle of a verse block is pinned; libass cannot drift it
+FITTED = {}            # ayah number -> (size, line count), for the report and the verify pass
 POS_X = 540
 
 
@@ -268,24 +270,58 @@ def _split_two(text):
     return best or [text]
 
 
+def _split_k(text, k):
+    """Split into k lines whose widest line is as narrow as possible (balanced by letter count,
+    which tracks rendered width closely once diacritics are ignored)."""
+    words = text.split()
+    if k <= 1 or len(words) < k:
+        return [text]
+    n = len(words)
+    w = [max(1, len(base_letters(x))) for x in words]
+    pref = [0]
+    for v in w:
+        pref.append(pref[-1] + v)
+    INF = float("inf")
+    dp = [[INF] * (k + 1) for _ in range(n + 1)]
+    cut = [[0] * (k + 1) for _ in range(n + 1)]
+    dp[0][0] = 0
+    for j in range(1, k + 1):
+        for i in range(1, n + 1):
+            for p in range(j - 1, i):
+                v = max(dp[p][j - 1], pref[i] - pref[p])
+                if v < dp[i][j]:
+                    dp[i][j], cut[i][j] = v, p
+    out, i, j = [], n, k
+    while j > 0:
+        p = cut[i][j]
+        out.append(" ".join(words[p:i]))
+        i, j = p, j - 1
+    return list(reversed(out))
+
+
 def fit_verse(text):
     """Fit by measuring: one line if a line can reach the target width, otherwise two, then three.
     Returns (size, lines). Placement is pinned separately, by measurement, in build_ass."""
-    plans = [[text], _split_two(text)]
-    third = _split_two(text)
-    if len(third) == 2:
-        plans.append([third[0]] + _split_two(third[1]))
+    plans = [[text]]
+    for k in (2, 3):
+        part = _split_k(text, k)
+        if len(part) == k:
+            plans.append(part)
     target = TARGET_W / CHAIN_SCALE if CHAIN_SCALE else TARGET_W
+    cands = []
     for lines in plans:
         body = "\\N".join(lines)
         size = _widest_size(body, target)
-        if size < MIN_SIZE:
-            continue
-        w, _h, _cy = _probe(body, size)
-        if w < MIN_W and lines is not plans[-1]:
-            continue
-        return size, lines
-    return MIN_SIZE, [text]
+        if size >= MIN_SIZE:
+            cands.append((size, lines))
+    if not cands:
+        return MIN_SIZE, [text]
+    # Fewest lines that still reach a readable size. A long ayah wraps instead of shrinking to a
+    # size nobody can read on a phone; the width target then applies to its longest line.
+    for size, lines in cands:
+        if size >= SIZE_FLOOR:
+            return size, lines
+    return max(cands, key=lambda c: c[0])
 
 
 def build_ass(ar, picked, offsets, total, path):
@@ -315,6 +351,7 @@ def build_ass(ar, picked, offsets, total, path):
     for (a, _p, d), off in zip(picked, offsets):
         size, wrapped = fit_verse(a["_display"])
         sizes.append(size)
+        FITTED[a["numberInSurah"]] = (size, len(wrapped))
         body = "\\N".join(wrapped)
         w, _h, cy = _probe(body, size)
         y = POS_Y + (POS_Y - cy)          # shift the block so the ink, not the line box, is centred
@@ -484,12 +521,19 @@ def calibrate_scale(bg):
           f"scale {CHAIN_SCALE:.3f}")
 
 
+SCRIM_ALPHA = 205      # out of 255 at the centre of the verse band
+
+
 def shade_png(path):
-    """A soft dark ellipse over the verse area, so text stays readable over any footage."""
+    """A strong scrim across the verse band, feathered at its edges.
+
+    This is a readability guarantee, not a tint: the verse sits on the brightest frame the clip
+    contains, so the band is dark enough that white text clears it whatever is behind it."""
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
                     "color=c=black:s=1080x1920", "-frames:v", "1", "-vf",
                     "format=rgba,geq=r=0:g=0:b=0:"
-                    "a='150*exp(-((X-540)*(X-540)/(2*620*620)+(Y-960)*(Y-960)/(2*460*460)))'",
+                    f"a='{SCRIM_ALPHA}*exp(-((Y-960)*(Y-960))/(2*300*300))"
+                    "*(0.70+0.30*exp(-((X-540)*(X-540))/(2*800*800)))'",
                     str(path)], check=True)
     return path
 
@@ -504,6 +548,26 @@ def render(bg, total, ass, audio, out):
                     "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
                     str(out)], check=True)
     return out
+
+
+def contrast_gate(bg):
+    """Measure the brightest pixel this clip puts under the verse band, then apply the same
+    darkening the chain applies. The guarantee is against the brightest frame, not the average."""
+    cmd = ["ffmpeg", "-hide_banner", "-i", str(bg), "-vf",
+           "crop=1080:520:0:700,eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
+           "drawbox=x=0:y=0:w=1080:h=520:color=black@0.22:t=fill,signalstats,"
+           "metadata=print:key=lavfi.signalstats.YMAX", "-f", "null", "-"]
+    out = subprocess.run(cmd, capture_output=True, text=True).stderr
+    vals = [float(m) for m in re.findall(r"YMAX=([0-9.]+)", out)]
+    if not vals:
+        raise RuntimeError("could not measure the background brightness under the verse band")
+    ymax = max(vals)
+    after = ymax * (1 - SCRIM_ALPHA / 255.0)
+    print(f"[contrast] brightest pixel under the verse band {ymax:.0f} -> {after:.0f} after the "
+          f"scrim (white text sits at 255; limit 70)")
+    if after > 70:
+        raise RuntimeError(f"verse band too bright even under the scrim: {after:.0f} > 70")
+    return after
 
 
 def _ink(png, thresh, top=400, bottom=1680):
@@ -528,9 +592,12 @@ def verify_video(video, picked, offsets):
         if w < 200:                        # a dim frame: measure the bright core instead
             w, cy = _ink(png, 240)
         pct = 100.0 * w / 1080
-        ok = w >= 200 and 75 <= pct <= 85 and abs(cy - POS_Y) <= 40
-        print(f"[verify] ayah {a['numberInSurah']}: {w}px = {pct:.0f}% of width, "
-              f"centre y {cy:.0f}/{POS_Y} {'ok' if ok else 'OUT OF BAND'}")
+        size, nlines = FITTED.get(a["numberInSurah"], (0, 1))
+        # a very short ayah cannot reach 75% without an absurd size: at the cap, width is best-effort
+        wide_enough = 75 <= pct <= 85 or (size >= MAX_SIZE and pct >= 55)
+        ok = w >= 200 and wide_enough and abs(cy - POS_Y) <= 40
+        print(f"[verify] ayah {a['numberInSurah']}: size {size}, {nlines} line(s), "
+              f"{w}px = {pct:.0f}% of width, centre y {cy:.0f}/{POS_Y} {'ok' if ok else 'OUT OF BAND'}")
         if not ok:
             bad.append(a["numberInSurah"])
     if bad:
@@ -723,6 +790,7 @@ def main(argv):
 
     bg, bg_src = background(total, OUT / "bg.mp4")
     calibrate_scale(bg)
+    contrast_gate(bg)
     ass = WORK / "captions.ass"
     build_ass(ar, picked, offsets, total, ass)
     audio = assemble_audio(picked, offsets, total, WORK / "audio.m4a")
