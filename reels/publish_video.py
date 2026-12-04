@@ -4,7 +4,7 @@
 Runs from the publish-reel workflow with an explicit video id. It never uploads, never touches
 another video, and it reads the video back after the change so the run fails unless YouTube
 reports it public."""
-import json, os, pathlib, sys, urllib.parse, urllib.request
+import json, os, pathlib, sys, time, urllib.parse, urllib.request
 
 API = "https://www.googleapis.com/youtube/v3"
 
@@ -71,7 +71,12 @@ def main():
     with urllib.request.urlopen(req, timeout=120) as r:
         print("[publish] api said:", r.read().decode()[:400])
 
-    after = get(tok, f"/videos?part=status&id={vid}")["items"][0]["status"]["privacyStatus"]
+    after = "private"
+    for _ in range(6):                 # the read-back can lag the write by a moment
+        after = get(tok, f"/videos?part=status&id={vid}")["items"][0]["status"]["privacyStatus"]
+        if after == "public":
+            break
+        time.sleep(3)
     print(f"[publish] after: {after}")
     if after != "public":
         sys.exit(f"::error::YouTube reports {after}, not public")
