@@ -67,25 +67,6 @@ jobs:
           cat out/meta.json | head -40
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 out/video.mp4
 
-      - name: Upload to YouTube (private)
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python3 reels/upload_youtube.py
-
-      - name: Keep the files
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: reel-${{ github.run_number }}
-          path: |
-            out/video.mp4
-            out/meta.json
-            out/youtube.json
-          retention-days: 14
-          if-no-files-found: warn
-
       # Same plumbing as the shorts-factory preview branch: the latest reel is fetchable without
       # logging in to GitHub. Done from a throwaway clone so the main checkout stays clean.
       - name: Publish preview branch
@@ -106,6 +87,25 @@ jobs:
           git commit -q -m "reel ${GITHUB_RUN_NUMBER}"
           git push -q -f origin reels-preview
           echo "preview: https://github.com/${GITHUB_REPOSITORY}/tree/reels-preview"
+
+      - name: Upload to YouTube (private)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 reels/upload_youtube.py
+
+      - name: Keep the files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_number }}
+          path: |
+            out/video.mp4
+            out/meta.json
+            out/youtube.json
+          retention-days: 14
+          if-no-files-found: warn
 
       # Only after a successful upload, so a failed day is retried instead of skipped.
       - name: Save rotation state
