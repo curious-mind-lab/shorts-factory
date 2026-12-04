@@ -1,0 +1,30 @@
+name: publish-reel
+
+# Makes one already-uploaded reel public. The daily run always uploads private; publishing is a
+# deliberate act, taken here with an explicit video id.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id to publish (public)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make public
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
+          VIDEO_ID: ${{ inputs.video_id }}
+        run: python3 reels/publish_video.py
