@@ -1,0 +1,47 @@
+{
+  "title": "تلاوة خاشعة لسورة الإخلاص كاملة بصوت هادئ",
+  "description": "استمع إلى تلاوة عذبة ومريحة للأعصاب لسورة الإخلاص بصوت هادئ ومطمئن.\n\n﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ﴾  (١)\n﴿ٱللَّهُ ٱلصَّمَدُ﴾  (٢)\n﴿لَمْ يَلِدْ وَلَمْ يُولَدْ﴾  (٣)\n﴿وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ﴾  (٤)\n\nAl-Ikhlaas (112) — الآيات ١–٤\n\nSahih International translation:\n1. Say, \"He is Allah, [who is] One,\n2. Allah, the Eternal Refuge.\n3. He neither begets nor is born,\n4. Nor is there to Him any equivalent.\"\n\nالنص القرآني: AlQuran Cloud (quran-uthmani) · التلاوة: مشاري راشد العفاسي\n#سورة_الإخلاص #قرآن_كريم #تلاوة_خاشعة #طمأنينة",
+  "tags": [
+    "سورة الإخلاص",
+    "قرآن كريم",
+    "تلاوة خاشعة",
+    "صوت هادئ",
+    "طمأنينة",
+    "تلاوات قصيرة",
+    "سورة",
+    "قرآن",
+    "تلاوة مريحة"
+  ],
+  "line_ar": "استمع إلى تلاوة عذبة ومريحة للأعصاب لسورة الإخلاص بصوت هادئ ومطمئن.",
+  "hashtags": [
+    "#سورة_الإخلاص",
+    "#قرآن_كريم",
+    "#تلاوة_خاشعة",
+    "#طمأنينة"
+  ],
+  "surah": 112,
+  "surah_name_ar": "سُورَةُ الإِخۡلَاصِ",
+  "surah_name_en": "Al-Ikhlaas",
+  "ayah_first": 1,
+  "ayah_last": 4,
+  "ayah_numbers_global": [
+    6222,
+    6223,
+    6224,
+    6225
+  ],
+  "ayah_text": [
+    "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+    "ٱللَّهُ ٱلصَّمَدُ",
+    "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+    "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ"
+  ],
+  "duration": 16.22,
+  "background": "prayer beads",
+  "reciter": "ar.alafasy",
+  "audio_source": "cdn-128k",
+  "text_source": "api.alquran.cloud surah/112/quran-uthmani",
+  "translation_source": "api.alquran.cloud surah/112/en.sahih",
+  "metadata_source": "gemini:gemini-3.5-flash",
+  "built_at": "2026-12-04T22:12:53Z"
+}
