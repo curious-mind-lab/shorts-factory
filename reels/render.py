@@ -208,41 +208,49 @@ def ts(t):
 
 
 FONT_FILE = FONTS / "Amiri-Regular.ttf"
-VERSE_W = 950          # px of the 1080 wide frame the verse may use (~88%)
+# PIL measures Amiri without Arabic shaping, so its widths run ~2x the shaped line libass draws.
+# Calibrated against rendered frames: 1800 PIL px lands a line at roughly 80-85% of 1080.
+VERSE_W = 1800
 VERSE_H = 900          # px it may use vertically
 
 
-def fit_verse(text):
-    """Largest size at which the ayah fills most of the width in at most 3 lines.
-
-    Returns (font_size, [line, ...]). Measured with the same Amiri file libass renders with, so the
-    wrap on screen is the wrap computed here, not libass's own guess.
-    """
-    max_lines = 4 if len(text) > 190 else 3
-    for size in range(210, 66, -4):
-        f = ImageFont.truetype(str(FONT_FILE), size)
-        words = text.split()
-        lines, cur, ok = [], "", True
-        for w in words:
-            trial = (cur + " " + w).strip()
-            if f.getlength(trial) <= VERSE_W:
-                cur = trial
-                continue
-            if cur:
-                lines.append(cur)
-            cur = w
-            if f.getlength(w) > VERSE_W:
-                ok = False
-                break
-        if not ok:
+def _wrap(f, text, size):
+    """Greedy wrap at one size; None when a single word cannot fit."""
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        trial = (cur + " " + w).strip()
+        if f.getlength(trial) <= VERSE_W:
+            cur = trial
             continue
         if cur:
             lines.append(cur)
-        if len(lines) > max_lines or len(lines) * size * 1.34 > VERSE_H:
+        cur = w
+        if f.getlength(w) > VERSE_W:
+            return None
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def fit_verse(text):
+    """The verse should be the thing the eye lands on: fewest lines first, then the largest size
+    that still fits the frame. Measured with the same Amiri file libass renders with, so the wrap on
+    screen is the wrap computed here."""
+    cands = []
+    for size in range(240, 62, -4):
+        f = ImageFont.truetype(str(FONT_FILE), size)
+        lines = _wrap(f, text, size)
+        if not lines:
             continue
-        return size, lines
-    ImageFont.truetype(str(FONT_FILE), 66)
-    return 66, [text]
+        if len(lines) * size * 1.34 > VERSE_H:
+            continue
+        cands.append((size, lines))
+    if not cands:
+        return 62, [text]
+    fewest = min(len(lines) for _size, lines in cands)
+    best = max((c for c in cands if len(c[1]) == fewest), key=lambda c: c[0])
+    return best[0], best[1]
 
 
 def build_ass(ar, picked, offsets, total, path):
