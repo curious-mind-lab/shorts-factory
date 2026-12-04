@@ -74,7 +74,9 @@ here in the same week so the pipeline and the record agree.
   goes into that same section, short, with the channel name in front: the manager reads the sheet
   hourly. The daily run is automated and cannot read the sheet, so a note that must change a run
   has to arrive before 20:00 Cairo.
-- **Drive uploads cap at 25 MB.** Anything larger is rejected, so a long-form master stays out of
-  Drive unless it is under that size; the 720p review copy is the file that goes up.
+- **Drive uploads cap at 25 MiB (26,214,400 bytes).** Measured, not assumed: a 30 MB file is
+  refused with "file exceeds 26214400 byte limit". The reels are 5-8 MB so they fit; a ten-minute
+  long-form master will not, and neither will a 720p review copy at the reel's bitrate, so the long
+  form needs a lighter review encode (or a split) to get under the cap.
 - **Repeated feedback changes this file.** If the same note comes back twice in Needs Edit, fix the
   rule here before producing the next batch, not just the video it was about.
