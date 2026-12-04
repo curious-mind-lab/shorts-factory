@@ -45,6 +45,11 @@ Without the keys it still renders: template metadata and a procedural glow backg
 
 These are the user's standing rules for this channel. They are part of the pipeline, not advice.
 
+**The look, the hook and the description template are a starting baseline, not a fixed law.** They
+are reviewed weekly and changed flexibly from the analytics and the manager's Friday Weekly Action
+Plan. An entry in that plan overrides any of the three, and when it does, update the matching rule
+here in the same week so the pipeline and the record agree.
+
 - **Identity is fixed.** Amiri, Uthmani text from AlQuran Cloud, white verse on the dark scrim,
   head line = surah name and ayah range, foot line = reciter, ayah number in the corner (long
   form only). Backgrounds come from the same pool every day. Nothing about this look changes
