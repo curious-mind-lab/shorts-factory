@@ -554,7 +554,8 @@ def contrast_gate(bg):
     """Measure the brightest pixel this clip puts under the verse band, then apply the same
     darkening the chain applies. The guarantee is against the brightest frame, not the average."""
     cmd = ["ffmpeg", "-hide_banner", "-i", str(bg), "-vf",
-           "crop=1080:520:0:700,eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
+           "scale=-2:2400,crop=1080:1920:x=0:y=0,crop=1080:520:0:700,"
+           "eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
            "drawbox=x=0:y=0:w=1080:h=520:color=black@0.22:t=fill,signalstats,"
            "metadata=print:key=lavfi.signalstats.YMAX", "-f", "null", "-"]
     out = subprocess.run(cmd, capture_output=True, text=True).stderr
