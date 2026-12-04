@@ -8,6 +8,8 @@ text.
 """
 import json, os, pathlib, random, re, subprocess, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
 
+from PIL import ImageFont
+
 OUT = pathlib.Path("out"); OUT.mkdir(exist_ok=True)
 WORK = OUT / "work"; WORK.mkdir(exist_ok=True)
 HERE = pathlib.Path(__file__).resolve().parent
@@ -205,13 +207,42 @@ def ts(t):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
-def font_size_for(text):
-    n = len(text)
-    if n <= 45: return 118
-    if n <= 80: return 100
-    if n <= 130: return 86
-    if n <= 200: return 70
-    return 58
+FONT_FILE = FONTS / "Amiri-Regular.ttf"
+VERSE_W = 950          # px of the 1080 wide frame the verse may use (~88%)
+VERSE_H = 900          # px it may use vertically
+
+
+def fit_verse(text):
+    """Largest size at which the ayah fills most of the width in at most 3 lines.
+
+    Returns (font_size, [line, ...]). Measured with the same Amiri file libass renders with, so the
+    wrap on screen is the wrap computed here, not libass's own guess.
+    """
+    max_lines = 4 if len(text) > 190 else 3
+    for size in range(210, 66, -4):
+        f = ImageFont.truetype(str(FONT_FILE), size)
+        words = text.split()
+        lines, cur, ok = [], "", True
+        for w in words:
+            trial = (cur + " " + w).strip()
+            if f.getlength(trial) <= VERSE_W:
+                cur = trial
+                continue
+            if cur:
+                lines.append(cur)
+            cur = w
+            if f.getlength(w) > VERSE_W:
+                ok = False
+                break
+        if not ok:
+            continue
+        if cur:
+            lines.append(cur)
+        if len(lines) > max_lines or len(lines) * size * 1.34 > VERSE_H:
+            continue
+        return size, lines
+    ImageFont.truetype(str(FONT_FILE), 66)
+    return 66, [text]
 
 
 def build_ass(ar, picked, offsets, total, path):
@@ -225,29 +256,31 @@ def build_ass(ar, picked, offsets, total, path):
              "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,"
              "Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,"
              "Alignment,MarginL,MarginR,MarginV,Encoding",
-             "Style: Head,Amiri,56,&H00D9C79A,&H000000FF,&H00101010,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,4,2,8,80,80,150,1",
-             "Style: Ayah,Amiri,100,&H00FFFFFF,&H000000FF,&H00101010,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,6,4,5,70,70,0,1",
-             "Style: Foot,Amiri,40,&H00C8C8C8,&H000000FF,&H00101010,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,3,1,2,80,80,110,1", "",
+             "Style: Head,Amiri,74,&H00F2E6C2,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,5,3,8,70,70,170,1",
+             "Style: Ayah,Amiri,146,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,8,5,5,64,64,0,1",
+             "Style: Foot,Amiri,52,&H00EAEAEA,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,4,2,2,70,70,120,1", "",
              "[Events]",
              "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
     lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Head,,0,0,0,,{head}")
     lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Foot,,0,0,0,,"
                  f"تلاوة: مشاري راشد العفاسي")
+    sizes = []
     for (a, _p, d), off in zip(picked, offsets):
-        text = a["_display"]
-        size = font_size_for(text)
-        style = "Ayah" if size == 100 else f"Ayah{size}"
+        size, wrapped = fit_verse(a["_display"])
+        sizes.append(size)
+        style = "Ayah" if size == 146 else f"Ayah{size}"
+        body = "\\N".join(wrapped)
         lines.append(f"Dialogue: 0,{ts(max(0.0, off - 0.30))},{ts(off + d + 0.15)},{style},,0,0,0,,"
-                     f"{{\\fad(220,220)}}{text}")
+                     f"{{\\fad(220,220)}}{body}")
     styles = [l for l in lines if l.startswith("Style: Ayah,")]
-    for size in sorted({font_size_for(p[0]["_display"]) for p in picked}):
-        if size == 100:
+    for size in sorted(set(sizes)):
+        if size == 146:
             continue
-        s = styles[0].replace("Style: Ayah,Amiri,100", f"Style: Ayah{size},Amiri,{size}")
-        lines.insert(lines.index(styles[0]) + 1, s)
+        st = styles[0].replace("Style: Ayah,Amiri,146", f"Style: Ayah{size},Amiri,{size}")
+        lines.insert(lines.index(styles[0]) + 1, st)
     pathlib.Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -349,15 +382,28 @@ def assemble_audio(picked, offsets, total, out):
     return out
 
 
+def shade_png(path):
+    """A soft dark ellipse over the verse area, so text stays readable over any footage."""
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "color=c=black:s=1080x1920", "-frames:v", "1", "-vf",
+                    "format=rgba,geq=r=0:g=0:b=0:"
+                    "a='150*exp(-((X-540)*(X-540)/(2*620*620)+(Y-960)*(Y-960)/(2*460*460)))'",
+                    str(path)], check=True)
+    return path
+
+
 def render(bg, total, ass, audio, out):
-    """Loop the background, slow pan, darken for legibility, burn captions, mux the recitation."""
-    vf = ("scale=-2:2400,crop=1080:1920:x='(iw-1080)*t/{T:.2f}':y='(ih-1920)/2',"
-          "eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
-          "drawbox=x=0:y=0:w=1080:h=1920:color=black@0.26:t=fill,"
-          "fps=30,format=yuv420p").format(T=max(total, 1.0))
-    vf += f",subtitles={ass}:fontsdir={FONTS}"
+    """Loop the background, slow pan, darken, shade the verse area, burn captions, mux audio."""
+    base = ("scale=-2:2400,crop=1080:1920:x='(iw-1080)*t/{T:.2f}':y='(ih-1920)/2',"
+            "eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
+            "drawbox=x=0:y=0:w=1080:h=1920:color=black@0.22:t=fill,"
+            "fps=30,format=yuv420p").format(T=max(total, 1.0))
+    shade = shade_png(WORK / "shade.png")
+    fc = (f"[0:v]{base}[b];[b][1:v]overlay=0:0:format=auto[s];"
+          f"[s]subtitles={ass}:fontsdir={FONTS}[v]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", str(bg),
-                    "-i", str(audio), "-t", f"{total:.2f}", "-vf", vf,
+                    "-loop", "1", "-i", str(shade), "-i", str(audio), "-t", f"{total:.2f}",
+                    "-filter_complex", fc, "-map", "[v]", "-map", "2:a",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
                     str(out)], check=True)

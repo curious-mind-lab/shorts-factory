@@ -48,9 +48,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check tooling
+      - name: Tooling
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet pillow
           ffmpeg -version | head -1
+          ffprobe -version | head -1
           fc-list | grep -i amiri | head -2
 
       - name: Render reel
