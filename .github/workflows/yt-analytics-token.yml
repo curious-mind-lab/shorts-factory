@@ -1,0 +1,60 @@
+name: yt-analytics-token
+
+# Exchanges the one-time code from the consent redirect for a refresh token, and prints it sealed
+# to the project's public key. The plain token never reaches a public log.
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "the code= value from the http://localhost:8765 redirect"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  exchange:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exchange and seal
+        env:
+          CID: ${{ secrets.YT_CLIENT_ID }}
+          CSEC: ${{ secrets.YT_CLIENT_SECRET }}
+          CODE: ${{ inputs.code }}
+        run: |
+          cat > pub.pem <<'PEM'
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqGoINocaWXNR0k8Hegxn
+Atz8YANXeJC1McCNhIhpLVpuO7yB1KRPsIoRBhqQGVEJvi17lfMPHzlZT1KQlcNA
+Aof6Hf07xxewhlilUFMXf66RdbpyTyp6K1IQzuHBzDcaCUUVG15h0tqr/qS2IUhP
+AaCc7Hrnj5gVeIU55395EjtfCi00Q9MU2h/NXk2LHD5U8B9YMfZOc//gAGKJRgPw
+52zaW+yTJLWLre8aUJwE7FniDBevQuhsksw+uiWrvS1pXfhj/Dm1Iyl76+0IwLBe
+JkLQ0ZxsgUi7FqBtot68mCF7vWDdaLS7YwsjE7HIEmgmf7wY3ccR6xeqFrDzs5UC
+6wIDAQAB
+-----END PUBLIC KEY-----
+PEM
+          python3 - <<'PY'
+          import json, os, sys, urllib.parse, urllib.request
+          body = urllib.parse.urlencode({
+              "client_id": os.environ["CID"],
+              "client_secret": os.environ["CSEC"],
+              "code": os.environ["CODE"].strip(),
+              "grant_type": "authorization_code",
+              "redirect_uri": "http://localhost:8765",
+          }).encode()
+          req = urllib.request.Request("https://oauth2.googleapis.com/token", data=body,
+                                       headers={"Content-Type": "application/x-www-form-urlencoded"})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  d = json.loads(r.read())
+          except urllib.error.HTTPError as e:
+              print("EXCHANGE_FAILED:", e.read().decode()[:300]); sys.exit(1)
+          rt = d.get("refresh_token")
+          if not rt:
+              print("EXCHANGE_FAILED: no refresh_token in the response (scopes:", d.get("scope"), ")"); sys.exit(1)
+          print("GRANTED_SCOPES:", d.get("scope"))
+          open("rt.txt", "w").write(rt)
+          PY
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -in rt.txt -out rt.enc -pkeyopt rsa_padding_mode:pkcs1
+          echo "SEALED_TOKEN_B64:"
+          base64 -w0 rt.enc; echo
