@@ -66,7 +66,9 @@ here in the same week so the pipeline and the record agree.
   it is reviewed. Drive gets `<ItemID>_720p.mp4` for review and `<ItemID>_1080p.mp4` as the master,
   in the channel's dated folder. A long video also needs a thumbnail image in the same folder.
   Status goes Pending Review → Approved → Published, and Published is set only after the live video
-  is verified public.
+  is verified public. The GitHub run does the render and the private upload only; the Drive copy and
+  the queue row are done by the daily 20:20 Cairo post-run wake, because the runner has no Google
+  credential and the repo is public.
 - **Read the manager's notes first.** Before each day's production, read the Urgent Manager Notes
   at the end of the `Channels & Summary` tab in the review sheet. Act on anything addressed to this
   channel, set the row to Seen when it is read and Done when it is executed, and answer in the
