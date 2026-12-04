@@ -20,6 +20,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
         run: python generate.py
       - name: Publish release and save state
         env:
@@ -27,6 +29,6 @@ jobs:
         run: |
           TAG="short-$(date -u +%Y%m%d-%H%M%S)"
           TITLE=$(jq -r .title out/meta.json)
-          gh release create "$TAG" out/video.mp4 out/meta.json --title "$TITLE" --notes "$(jq -r .description out/meta.json)"
+          gh release create "$TAG" --draft out/video.mp4 out/meta.json --title "$TITLE" --notes "$(jq -r .description out/meta.json)"
           git config user.name "factory-bot"; git config user.email "bot@users.noreply.github.com"
           git add used_topics.json; git commit -m "topic used: $TAG" || true; git push || true
