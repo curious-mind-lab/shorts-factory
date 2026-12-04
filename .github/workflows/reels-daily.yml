@@ -116,7 +116,7 @@ jobs:
       - name: Save rotation state
         run: |
           set -e
-          cp out/state_next.json reels/state.json
+          python3 reels/record_upload.py
           git config user.name "reel-bot"
           git config user.email "bot@users.noreply.github.com"
           git add reels/state.json

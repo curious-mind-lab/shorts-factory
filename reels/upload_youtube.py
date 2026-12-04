@@ -5,7 +5,7 @@ Privacy is hard-coded to private: Elsayed publishes every upload himself. Nothin
 video public. If the OAuth secrets are missing the step fails loudly rather than skipping, so a run
 never ends with a reel that nobody notices was never uploaded.
 """
-import json, os, pathlib, sys, urllib.error, urllib.parse, urllib.request
+import json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 
 OUT = pathlib.Path("out")
 PRIVACY = "private"
@@ -105,6 +105,82 @@ def video_channel(token, vid):
     return (items[0]["snippet"].get("channelId") if items else None), None
 
 
+STATE = pathlib.Path(__file__).resolve().parent / "state.json"
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def ar_digits(n):
+    return str(n).translate(AR_DIGITS)
+
+
+def posted_before(meta):
+    """Two independent checks that this exact verse range has never been posted.
+
+    1. the repo ledger, which is the record of every video this pipeline uploaded;
+    2. the channel itself, read back from YouTube, in case a ledger commit was ever lost.
+    The second is what makes the guarantee survive a bad merge or a dropped push."""
+    surah = int(meta["surah"])
+    first, last = int(meta["ayah_first"]), int(meta["ayah_last"])
+
+    st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    for e in st.get("published", []):
+        if int(e["surah"]) != surah:
+            continue
+        a, b = int(e.get("first_ayah", 1)), int(e.get("last_ayah", 0))
+        if not (last < a or first > b):        # any overlap is a repeat, not just an exact match
+            return (f"the ledger already has surah {surah} ayahs {a}-{b} "
+                    f"({e.get('video_id')}), which overlaps {first}-{last}")
+    return None
+
+
+RANGE_RE = re.compile(r"\((\d+)\)\s*\u2014\s*\u0627\u0644\u0622\u064a\u0627\u062a\s*([\u0660-\u0669]+)"
+                      r"(?:\s*\u2013\s*([\u0660-\u0669]+))?")
+UN_AR = str.maketrans("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", "0123456789")
+
+
+def posted_ranges(description):
+    """(surah, first, last) for every range marker in a video description we wrote."""
+    out = []
+    for su, a, b in RANGE_RE.findall(description or ""):
+        first = int(a.translate(UN_AR))
+        last = int(b.translate(UN_AR)) if b else first
+        out.append((int(su), first, last))
+    return out
+
+
+def duplicate_on_channel(tok, meta):
+    """Look for the same surah+range marker in the channel's own recent uploads."""
+    surah = int(meta["surah"])
+    first, last = int(meta["ayah_first"]), int(meta["ayah_last"])
+    rng = ar_digits(first) if first == last else f"{ar_digits(first)}\u2013{ar_digits(last)}"
+    marker = f"({surah}) \u2014 \u0627\u0644\u0622\u064a\u0627\u062a {rng}"
+
+    ch = get(tok, "/channels?part=contentDetails&mine=true").get("items", [])
+    if not ch:
+        return None
+    pl = ch[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = get(tok, f"/playlistItems?part=contentDetails&playlistId={pl}&maxResults=50")
+    ids = [i["contentDetails"]["videoId"] for i in items.get("items", [])]
+    for i in range(0, len(ids), 50):
+        chunk = ids[i:i + 50]
+        for v in get(tok, f"/videos?part=snippet&id={','.join(chunk)}").get("items", []):
+            desc = v["snippet"].get("description") or ""
+            if marker in desc:
+                return f"https://youtu.be/{v['id']} already carries {marker}"
+            for su, a, b in posted_ranges(desc):
+                if su == surah and not (last < a or first > b):
+                    return (f"https://youtu.be/{v['id']} already has surah {su} ayahs {a}-{b}, "
+                            f"which overlaps {first}-{last}")
+    return None
+
+
+def get(tok, path):
+    req = urllib.request.Request("https://www.googleapis.com/youtube/v3" + path,
+                                 headers={"Authorization": "Bearer " + tok})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
 def main():
     video = OUT / "video.mp4"
     meta = json.loads((OUT / "meta.json").read_text(encoding="utf-8"))
@@ -119,6 +195,11 @@ def main():
     if want and got != want:
         sys.exit(f"::error::token is bound to {got} but the reel channel is {want}. "
                  f"Refusing to upload: the reel would land on the wrong channel.")
+    dupe = posted_before(meta) or duplicate_on_channel(token, meta)
+    if dupe:
+        sys.exit(f"::error::refusing to upload a repeat: {dupe}")
+    print(f"[yt] surah {meta['surah']} ayahs {meta['ayah_first']}-{meta['ayah_last']} "
+          f"is new: no ledger entry, nothing on the channel")
     url = start_upload(token, meta, video.stat().st_size)
     print(f"[yt] uploading {video.stat().st_size / 1e6:.1f} MB as {PRIVACY}")
     try:

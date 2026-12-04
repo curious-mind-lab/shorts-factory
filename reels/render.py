@@ -130,17 +130,34 @@ def load_state():
     return {"order_index": 0, "ayah_cursor": 1, "published": []}
 
 
-def surah_plan(state, force_surah=None):
-    """Return (surah_number, first_ayah, last_ayah) for today."""
+def used_starts(state):
+    """(surah, first ayah) pairs already uploaded. One entry per posted video."""
+    return {(e["surah"], int(e.get("first_ayah", 1))) for e in (state.get("published") or [])}
+
+
+def used_ranges(state):
+    return {(e["surah"], int(e.get("first_ayah", 1)), int(e.get("last_ayah", 0)))
+            for e in (state.get("published") or [])}
+
+
+def plan_candidates(state, force_surah=None):
+    """Every surah we could make today, in rotation order. Nothing here repeats a posted video:
+    a surah continues from its cursor, and a surah that has been posted from its first ayah is
+    skipped entirely."""
     if force_surah:
-        return int(force_surah), 1, None          # None -> decide by duration
-    idx = state.get("order_index", 0) % len(ORDER)
-    return ORDER[idx], int(state.get("ayah_cursor", 1)), None
+        yield int(force_surah), 1, None           # None -> decide by duration
+        return
+    n = len(ORDER)
+    start = state.get("order_index", 0) % n
+    cursor = int(state.get("ayah_cursor", 1))
+    for k in range(n):
+        yield ORDER[(start + k) % n], (cursor if k == 0 else 1), None
 
 
-def advance(state, surah, last_ayah, total_ayahs):
+def advance(state, surah, first_ayah, last_ayah, total_ayahs):
     state["published"] = (state.get("published") or [])[-400:] + [
-        {"surah": surah, "last_ayah": last_ayah, "on": time.strftime("%Y-%m-%d")}]
+        {"surah": surah, "first_ayah": first_ayah, "last_ayah": last_ayah,
+         "on": time.strftime("%Y-%m-%d")}]
     if last_ayah >= total_ayahs:
         state["order_index"] = (state.get("order_index", 0) + 1) % len(ORDER)
         state["ayah_cursor"] = 1
@@ -768,7 +785,18 @@ def main(argv):
         if a == "--surah" and i + 1 < len(argv):
             force = int(argv[i + 1])
     state = load_state()
-    number, first, last = surah_plan(state, force)
+    used = used_starts(state)
+    chosen = None
+    for number, first, last in plan_candidates(state, force):
+        if (number, first) in used:
+            print(f"[plan] surah {number} from ayah {first} was already posted; skipping")
+            continue
+        chosen = (number, first, last)
+        break
+    if chosen is None:
+        raise RuntimeError("every surah in the rotation has already been posted: "
+                           "refusing to upload a repeat")
+    number, first, last = chosen
     print(f"[plan] surah {number} from ayah {first}")
 
     ar, en = fetch_surah(number)
@@ -782,6 +810,9 @@ def main(argv):
 
     picked, _ = choose_segment(ar, first, last)
     first = picked[0][0]["numberInSurah"]; last = picked[-1][0]["numberInSurah"]
+    if (number, first, last) in used_ranges(state):
+        raise RuntimeError(f"surah {number} ayahs {first}-{last} was already posted: "
+                           f"refusing to upload a repeat")
     total = LEAD + sum(d + GAP for _a, _p, d in picked) + TAIL
     print(f"[plan] ayahs {first}-{last} of {ar['englishName']}, {total:.1f}s")
 
@@ -829,7 +860,7 @@ def main(argv):
     }
     (OUT / "meta.json").write_text(json.dumps(out_meta, ensure_ascii=False, indent=2),
                                    encoding="utf-8")
-    nxt = advance(state, number, last, ar["numberOfAyahs"])
+    nxt = advance(state, number, first, last, ar["numberOfAyahs"])
     (OUT / "state_next.json").write_text(json.dumps(nxt, ensure_ascii=False, indent=2),
                                          encoding="utf-8")
     print(json.dumps({k: out_meta[k] for k in ("title", "surah_name_ar", "ayah_first",
