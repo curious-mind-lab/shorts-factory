@@ -8,7 +8,7 @@ text.
 """
 import json, os, pathlib, random, re, subprocess, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
 
-from PIL import ImageFont
+from PIL import Image, ImageFont
 
 OUT = pathlib.Path("out"); OUT.mkdir(exist_ok=True)
 WORK = OUT / "work"; WORK.mkdir(exist_ok=True)
@@ -208,49 +208,84 @@ def ts(t):
 
 
 FONT_FILE = FONTS / "Amiri-Regular.ttf"
-# PIL measures Amiri without Arabic shaping, so its widths run ~2x the shaped line libass draws.
-# Calibrated against rendered frames: 1800 PIL px lands a line at roughly 80-85% of 1080.
-VERSE_W = 1800
-VERSE_H = 900          # px it may use vertically
+TARGET_W = 900         # 83% of the 1080 px frame: where a verse line should land
+MIN_W = 780            # 72%: below this the verse stops being the thing the eye lands on
+MAX_SIZE, MIN_SIZE = 560, 74
+POS_Y = 960            # where the middle of a verse block is pinned; libass cannot drift it
+POS_X = 540
 
 
-def _wrap(f, text, size):
-    """Greedy wrap at one size; None when a single word cannot fit."""
+def _probe(text, size):
+    """Render one frame of this exact text on black and measure the ink.
+
+    libass is the only authority on where text lands and how wide it draws, so every fit decision
+    below comes from a real render, never from font metrics."""
+    ass = WORK / "probe.ass"
+    ass.write_text("\n".join([
+        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920",
+        "WrapStyle: 2", "",
+        "[V4+ Styles]",
+        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,"
+        "Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,"
+        "MarginL,MarginR,MarginV,Encoding",
+        f"Style: P,Amiri,{size},&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+        "1,8,5,5,64,64,0,1",
+        "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
+        f"Dialogue: 0,0:00:00.00,0:00:02.00,P,,0,0,0,,{{\\an5\\pos(540,{POS_Y})}}{text}"]), encoding="utf-8")
+    png = WORK / "probe.png"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "color=c=black:s=1080x1920", "-frames:v", "1", "-vf",
+                    f"subtitles={ass}:fontsdir={FONTS}", str(png)], check=True)
+    from PIL import Image
+    im = Image.open(png).convert("L").point(lambda v: 255 if v > 60 else 0)
+    bb = im.getbbox()
+    if not bb:
+        return 0, 0, 960
+    return bb[2] - bb[0], bb[3] - bb[1], (bb[1] + bb[3]) / 2
+
+
+def _widest_size(text, target=TARGET_W):
+    lo, hi, best = MIN_SIZE, MAX_SIZE, MIN_SIZE
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if _probe(text, mid)[0] <= target:
+            best, lo = mid, mid + 1
+        else:
+            hi = mid - 1
+    return best
+
+
+def _split_two(text):
     words = text.split()
-    lines, cur = [], ""
-    for w in words:
-        trial = (cur + " " + w).strip()
-        if f.getlength(trial) <= VERSE_W:
-            cur = trial
-            continue
-        if cur:
-            lines.append(cur)
-        cur = w
-        if f.getlength(w) > VERSE_W:
-            return None
-    if cur:
-        lines.append(cur)
-    return lines
+    if len(words) < 2:
+        return [text]
+    best, bestdiff = None, None
+    for i in range(1, len(words)):
+        a, b = " ".join(words[:i]), " ".join(words[i:])
+        diff = abs(_probe(a, 100)[0] - _probe(b, 100)[0])
+        if bestdiff is None or diff < bestdiff:
+            best, bestdiff = [a, b], diff
+    return best or [text]
 
 
 def fit_verse(text):
-    """The verse should be the thing the eye lands on: fewest lines first, then the largest size
-    that still fits the frame. Measured with the same Amiri file libass renders with, so the wrap on
-    screen is the wrap computed here."""
-    cands = []
-    for size in range(240, 62, -4):
-        f = ImageFont.truetype(str(FONT_FILE), size)
-        lines = _wrap(f, text, size)
-        if not lines:
+    """Fit by measuring: one line if a line can reach the target width, otherwise two, then three.
+    Returns (size, lines). Placement is pinned separately, by measurement, in build_ass."""
+    plans = [[text], _split_two(text)]
+    third = _split_two(text)
+    if len(third) == 2:
+        plans.append([third[0]] + _split_two(third[1]))
+    target = TARGET_W / CHAIN_SCALE if CHAIN_SCALE else TARGET_W
+    for lines in plans:
+        body = "\\N".join(lines)
+        size = _widest_size(body, target)
+        if size < MIN_SIZE:
             continue
-        if len(lines) * size * 1.34 > VERSE_H:
+        w, _h, _cy = _probe(body, size)
+        if w < MIN_W and lines is not plans[-1]:
             continue
-        cands.append((size, lines))
-    if not cands:
-        return 62, [text]
-    fewest = min(len(lines) for _size, lines in cands)
-    best = max((c for c in cands if len(c[1]) == fewest), key=lambda c: c[0])
-    return best[0], best[1]
+        return size, lines
+    return MIN_SIZE, [text]
 
 
 def build_ass(ar, picked, offsets, total, path):
@@ -259,30 +294,35 @@ def build_ass(ar, picked, offsets, total, path):
     rng = ar_digits(first) if first == last else f"{ar_digits(first)}–{ar_digits(last)}"
     head = f"{surah_ar}  ·  {rng}"
     lines = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920",
-             "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
+             "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
              "[V4+ Styles]",
              "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,"
              "Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,"
              "Alignment,MarginL,MarginR,MarginV,Encoding",
-             "Style: Head,Amiri,74,&H00F2E6C2,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,5,3,8,70,70,170,1",
+             "Style: Head,Amiri,170,&H00F2E6C2,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,6,4,8,60,60,150,1",
              "Style: Ayah,Amiri,146,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
              "1,8,5,5,64,64,0,1",
-             "Style: Foot,Amiri,52,&H00EAEAEA,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
-             "1,4,2,2,70,70,120,1", "",
+             "Style: Foot,Amiri,120,&H00EAEAEA,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+             "1,5,3,2,60,60,110,1", "",
              "[Events]",
              "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
-    lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Head,,0,0,0,,{head}")
+    lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Head,,0,0,0,,"
+                 f"{{\\an8\\pos({POS_X},110)}}{head}")
     lines.append(f"Dialogue: 1,{ts(0)},{ts(total)},Foot,,0,0,0,,"
-                 f"تلاوة: مشاري راشد العفاسي")
+                 f"{{\\an2\\pos({POS_X},1810)}}تلاوة: مشاري راشد العفاسي")
     sizes = []
     for (a, _p, d), off in zip(picked, offsets):
         size, wrapped = fit_verse(a["_display"])
         sizes.append(size)
-        style = "Ayah" if size == 146 else f"Ayah{size}"
         body = "\\N".join(wrapped)
-        lines.append(f"Dialogue: 0,{ts(max(0.0, off - 0.30))},{ts(off + d + 0.15)},{style},,0,0,0,,"
-                     f"{{\\fad(220,220)}}{body}")
+        w, _h, cy = _probe(body, size)
+        y = POS_Y + (POS_Y - cy)          # shift the block so the ink, not the line box, is centred
+        print(f"[fit] ayah {a['numberInSurah']}: size {size}, {len(wrapped)} line(s), "
+              f"ink {w}px = {100 * w / 1080:.0f}% of width, centre y {cy:.0f}->{POS_Y}")
+        style = "Ayah" if size == 146 else f"Ayah{size}"
+        lines.append(f"Dialogue: 0,{ts(max(0.0, off - 0.30))},{ts(off + d + 0.15)},{style},,0,0,"
+                     f"0,,{{\\an5\\pos({POS_X},{y:.0f})\\fad(220,220)}}{body}")
     styles = [l for l in lines if l.startswith("Style: Ayah,")]
     for size in sorted(set(sizes)):
         if size == 146:
@@ -390,6 +430,60 @@ def assemble_audio(picked, offsets, total, out):
     return out
 
 
+CHAIN_SCALE = 1.0     # measured: how much narrower the same ASS draws inside the real chain
+
+
+def _chain(ass):
+    base = ("scale=-2:2400,crop=1080:1920:x='(iw-1080)*t/{T:.2f}':y='(ih-1920)/2',"
+            "eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
+            "drawbox=x=0:y=0:w=1080:h=1920:color=black@0.22:t=fill,"
+            "fps=30,format=yuv420p").format(T=30.0)
+    shade = shade_png(WORK / "shade.png")
+    return (f"[0:v]{base}[b];[b][1:v]overlay=0:0:format=auto[s];"
+            f"[s]subtitles={ass}:fontsdir={FONTS}[v]"), shade
+
+
+def _frame_through_chain(bg, ass, t, out):
+    fc, shade = _chain(ass)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(bg),
+                    "-loop", "1", "-i", str(shade), "-filter_complex", fc, "-map", "[v]",
+                    "-frames:v", "1", str(out)], check=True)
+    from PIL import Image
+    im = Image.open(out).convert("L").crop((0, 200, 1080, 1720)).point(lambda v: 255 if v > 150 else 0)
+    bb = im.getbbox()
+    if not bb:
+        return 0, 960
+    return bb[2] - bb[0], (bb[1] + bb[3]) / 2 + 200
+
+
+CAL_TEXT = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+CAL_SIZE = 200
+
+
+def calibrate_scale(bg):
+    """The ASS drawn alone on black and the same ASS drawn through the real chain do not match.
+    Measure both, keep the ratio, and express every later fit in the units the delivered file uses."""
+    global CHAIN_SCALE
+    ass = WORK / "cal.ass"
+    ass.write_text("\n".join([
+        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920",
+        "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,"
+        "Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,"
+        "MarginL,MarginR,MarginV,Encoding",
+        f"Style: C,Amiri,{CAL_SIZE},&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,"
+        "1,8,5,5,64,64,0,1",
+        "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
+        f"Dialogue: 0,0:00:00.00,0:00:05.00,C,,0,0,0,,{CAL_TEXT}"]), encoding="utf-8")
+    probe_w, _ph, probe_cy = _probe(CAL_TEXT, CAL_SIZE)
+    chain_w, chain_cy = _frame_through_chain(bg, ass, 1.0, WORK / "cal.png")
+    if probe_w and chain_w:
+        CHAIN_SCALE = chain_w / probe_w
+    print(f"[cal] probe {probe_w}px (cy {probe_cy:.0f}) -> chain {chain_w}px (cy {chain_cy:.0f}); "
+          f"scale {CHAIN_SCALE:.3f}")
+
+
 def shade_png(path):
     """A soft dark ellipse over the verse area, so text stays readable over any footage."""
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
@@ -402,13 +496,7 @@ def shade_png(path):
 
 def render(bg, total, ass, audio, out):
     """Loop the background, slow pan, darken, shade the verse area, burn captions, mux audio."""
-    base = ("scale=-2:2400,crop=1080:1920:x='(iw-1080)*t/{T:.2f}':y='(ih-1920)/2',"
-            "eq=contrast=1.06:saturation=0.95:brightness=-0.06,"
-            "drawbox=x=0:y=0:w=1080:h=1920:color=black@0.22:t=fill,"
-            "fps=30,format=yuv420p").format(T=max(total, 1.0))
-    shade = shade_png(WORK / "shade.png")
-    fc = (f"[0:v]{base}[b];[b][1:v]overlay=0:0:format=auto[s];"
-          f"[s]subtitles={ass}:fontsdir={FONTS}[v]")
+    fc, shade = _chain(ass)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", str(bg),
                     "-loop", "1", "-i", str(shade), "-i", str(audio), "-t", f"{total:.2f}",
                     "-filter_complex", fc, "-map", "[v]", "-map", "2:a",
@@ -416,6 +504,38 @@ def render(bg, total, ass, audio, out):
                     "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
                     str(out)], check=True)
     return out
+
+
+def _ink(png, thresh, top=400, bottom=1680):
+    im = Image.open(png).convert("L").crop((0, top, 1080, bottom))
+    im = im.point(lambda v: 255 if v > thresh else 0)
+    bb = im.getbbox()
+    if not bb:
+        return 0, 0.0
+    return bb[2] - bb[0], (bb[1] + bb[3]) / 2 + top
+
+
+def verify_video(video, picked, offsets):
+    """Measure the delivered file itself: every verse must be 75-85% of the width and centred on
+    y=960 within 40 px. Nothing ships on the strength of a probe or an estimate."""
+    bad = []
+    for (a, _p, d), off in zip(picked, offsets):
+        t = off + max(0.4, d / 2)
+        png = WORK / "verify.png"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(video),
+                        "-frames:v", "1", str(png)], check=True)
+        w, cy = _ink(png, 210)
+        if w < 200:                        # a dim frame: measure the bright core instead
+            w, cy = _ink(png, 240)
+        pct = 100.0 * w / 1080
+        ok = w >= 200 and 75 <= pct <= 85 and abs(cy - POS_Y) <= 40
+        print(f"[verify] ayah {a['numberInSurah']}: {w}px = {pct:.0f}% of width, "
+              f"centre y {cy:.0f}/{POS_Y} {'ok' if ok else 'OUT OF BAND'}")
+        if not ok:
+            bad.append(a["numberInSurah"])
+    if bad:
+        raise RuntimeError(f"verse placement out of band in the delivered file: ayahs {bad}")
+    return True
 
 
 # ---------------------------------------------------------------- metadata
@@ -602,6 +722,7 @@ def main(argv):
         t += d + GAP
 
     bg, bg_src = background(total, OUT / "bg.mp4")
+    calibrate_scale(bg)
     ass = WORK / "captions.ass"
     build_ass(ar, picked, offsets, total, ass)
     audio = assemble_audio(picked, offsets, total, WORK / "audio.m4a")
@@ -611,6 +732,7 @@ def main(argv):
     if not (SEG_MIN - 2 <= vd <= SEG_MAX + 6):
         raise RuntimeError(f"rendered {vd:.1f}s, outside {SEG_MIN}-{SEG_MAX}s")
     print(f"[render] {vd:.1f}s {video.stat().st_size / 1e6:.1f} MB")
+    verify_video(video, picked, offsets)
 
     meta = gemini_meta(ar, picked, first, last)
     desc = build_description(meta, ar, picked, first, last)
