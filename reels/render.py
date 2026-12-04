@@ -467,7 +467,8 @@ def assemble_audio(picked, offsets, total, out):
     return out
 
 
-CHAIN_SCALE = 1.0     # measured: how much narrower the same ASS draws inside the real chain
+CHAIN_SCALE = 1.0     # the probe and the real chain draw at the same scale; the delivered file is
+                      # measured directly in verify_video, so nothing here needs a per-clip guess
 
 
 def _chain(ass):
@@ -790,7 +791,6 @@ def main(argv):
         t += d + GAP
 
     bg, bg_src = background(total, OUT / "bg.mp4")
-    calibrate_scale(bg)
     contrast_gate(bg)
     ass = WORK / "captions.ass"
     build_ass(ar, picked, offsets, total, ass)
