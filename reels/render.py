@@ -16,8 +16,23 @@ FONTS = HERE / "fonts"
 VOICE_EDITION = "ar.alafasy"          # Mishary Rashid Alafasy
 TEXT_EDITION = "quran-uthmani"        # Uthmani script, from AlQuran Cloud
 TRANSLATION_EDITION = "en.sahih"      # Sahih International
-AUDIO_HOST = "https://cdn.islamic.network/quran/audio/{br}/{ed}/{n}.mp3"
 AUDIO_BITRATES = (128, 64, 32)
+# Primary: the AlQuran Cloud audio CDN. It answers 403 to GitHub's runner IPs, so the same reciter is
+# also fetched from the everyayah mirror (path = surah 3 digits + ayah 3 digits). Same recitation,
+# same reciter; only the host differs.
+GOOD_AUDIO_SOURCE = {"name": None}
+
+
+def audio_urls(surah_no, ayah):
+    g, a = ayah["number"], ayah["numberInSurah"]
+    urls = [("cdn-%dk" % br, f"https://cdn.islamic.network/quran/audio/{br}/{VOICE_EDITION}/{g}.mp3")
+            for br in AUDIO_BITRATES]
+    urls.append(("everyayah-128k", f"https://everyayah.com/data/Alafasy_128kbps/{surah_no:03d}{a:03d}.mp3"))
+    urls.append(("everyayah-64k", f"https://everyayah.com/data/Alafasy_64kbps/{surah_no:03d}{a:03d}.mp3"))
+    good = GOOD_AUDIO_SOURCE["name"]
+    if good:
+        urls.sort(key=lambda u: 0 if u[0] == good else 1)
+    return urls
 
 LEAD = 0.8            # silence before the first ayah
 GAP = 0.35            # silence between ayahs
@@ -146,19 +161,20 @@ def fetch_surah(number):
     return ar, en
 
 
-def download_ayah_audio(global_number):
+def download_ayah_audio(surah_no, ayah):
     last = None
-    for br in AUDIO_BITRATES:
-        p = WORK / f"ayah-{global_number}-{br}.mp3"
+    for name, url in audio_urls(surah_no, ayah):
+        p = WORK / f"ayah-{ayah['number']}-{name}.mp3"
         try:
-            p.write_bytes(http(AUDIO_HOST.format(br=br, ed=VOICE_EDITION, n=global_number), timeout=180))
+            p.write_bytes(http(url, timeout=180))
             if p.stat().st_size < 2000:
                 raise RuntimeError("audio too small")
+            GOOD_AUDIO_SOURCE["name"] = name
             return p, duration(p)
         except Exception as e:            # noqa: BLE001
             last = e
-            print(f"[audio] {global_number} @ {br}k failed: {e}", file=sys.stderr)
-    raise RuntimeError(f"recitation audio unavailable for ayah {global_number}: {last}") from last
+            print(f"[audio] {name} failed for ayah {ayah['number']}: {e}", file=sys.stderr)
+    raise RuntimeError(f"recitation audio unavailable for ayah {ayah['number']}: {last}") from last
 
 
 def choose_segment(ar, first, last=None):
@@ -168,7 +184,7 @@ def choose_segment(ar, first, last=None):
     for a in ayahs:
         if a["numberInSurah"] < first:
             continue
-        p, d = download_ayah_audio(a["number"])
+        p, d = download_ayah_audio(ar["number"], a)
         picked.append((a, p, d))
         total += d + GAP
         if last and a["numberInSurah"] >= last:
@@ -560,6 +576,7 @@ def main(argv):
         "duration": round(vd, 2),
         "background": bg_src,
         "reciter": VOICE_EDITION,
+        "audio_source": GOOD_AUDIO_SOURCE["name"],
         "text_source": f"api.alquran.cloud surah/{number}/{TEXT_EDITION}",
         "translation_source": f"api.alquran.cloud surah/{number}/{TRANSLATION_EDITION}",
         "metadata_source": meta.get("_source"),
