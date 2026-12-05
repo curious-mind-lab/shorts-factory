@@ -1,0 +1,169 @@
+{
+  "title": "The Split-Brain Experiment That Revealed Two Minds",
+  "description": "Roger Sperry showed each brain hemisphere can possess its own independent consciousness.\n\nSources:\n- Sperry, American Psychologist, 1968\n\nStock footage: Pixabay. Narration is AI-generated.\n#SplitBrain #Neuroscience #Shorts",
+  "caption": "Roger Sperry showed each brain hemisphere can possess its own independent consciousness.",
+  "hook_text": "A man's left hand drew shapes his right brain couldn't name.",
+  "hashtags": [
+    "#SplitBrain",
+    "#Neuroscience",
+    "#Shorts"
+  ],
+  "tags": [
+    "SplitBrain",
+    "Neuroscience",
+    "Shorts"
+  ],
+  "topic": "Split-Brain Studies by Roger Sperry",
+  "duration": 40.309,
+  "words": 95,
+  "narration": "Surgeons severed a man's corpus callosum to stop severe seizures. Roger Sperry flashed an image to his left visual field. The visual signal traveled directly to his right brain hemisphere. Sperry asked the man to name the object aloud. The patient insisted he saw nothing at all. His verbal speech center resided inside his left brain hemisphere. Sperry then placed a pencil into the patient's left hand. Without looking, his left hand drew the exact image. The right brain controlled the hand and held separate knowledge. Two brain hemispheres can operate as independent conscious minds.",
+  "fact_block": [
+    {
+      "id": 1,
+      "claim": "Surgeons severed the corpus callosum in split-brain patients to treat severe epileptic seizures.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 0
+    },
+    {
+      "id": 2,
+      "claim": "Visual stimuli presented to the left visual field project to the right visual cortex.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 1
+    },
+    {
+      "id": 3,
+      "claim": "In split-brain patients, visual input to the left field remains isolated in the right hemisphere.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 2
+    },
+    {
+      "id": 4,
+      "claim": "Sperry asked subjects to verbally identify objects flashed to specific visual fields.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 3
+    },
+    {
+      "id": 5,
+      "claim": "Split-brain patients verbally reported seeing nothing when images were presented to the left visual field.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 4
+    },
+    {
+      "id": 6,
+      "claim": "Verbal speech production is primarily localized in the left hemisphere for most right-handed individuals.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 5
+    },
+    {
+      "id": 7,
+      "claim": "Patients were provided pencils in their left hands out of sight to test tactile and motor responses.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 6
+    },
+    {
+      "id": 8,
+      "claim": "The left hand successfully drew the flashed object despite the patient verbally denying seeing it.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 7
+    },
+    {
+      "id": 9,
+      "claim": "The right hemisphere controlled left-hand movement and processed visual recognition independently of the left hemisphere.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 8
+    },
+    {
+      "id": 10,
+      "claim": "Sperry concluded that disconnecting the hemispheres creates two distinct streams of conscious awareness.",
+      "source": "Sperry, American Psychologist, 1968",
+      "url": "",
+      "sentence_index": 9
+    }
+  ],
+  "shot_plan": [
+    {
+      "sentence_range": [
+        0,
+        0
+      ],
+      "visual": "A vintage human brain diagram illustrating the corpus callosum connection.",
+      "query": "brain diagram",
+      "alt_query": "neuroscience graphics"
+    },
+    {
+      "sentence_range": [
+        1,
+        2
+      ],
+      "visual": "An animated optic nerve pathway showing light entering the left eye to right hemisphere.",
+      "query": "optic nerve diagram",
+      "alt_query": "eye perception animation"
+    },
+    {
+      "sentence_range": [
+        3,
+        4
+      ],
+      "visual": "A test subject seated in a visual laboratory setting looking at a projector screen.",
+      "query": "psychology lab test",
+      "alt_query": "man thinking lab"
+    },
+    {
+      "sentence_range": [
+        5,
+        5
+      ],
+      "visual": "A 3D digital brain model glowing in the left hemisphere region.",
+      "query": "3d brain model",
+      "alt_query": "human brain scan"
+    },
+    {
+      "sentence_range": [
+        6,
+        6
+      ],
+      "visual": "A scientist handing a graphite pencil to a subject beneath a table divider.",
+      "query": "hand holding pencil",
+      "alt_query": "pencil desk write"
+    },
+    {
+      "sentence_range": [
+        7,
+        7
+      ],
+      "visual": "Macro shot of a left hand sketching a clear geometric shape on white paper.",
+      "query": "pencil sketching paper",
+      "alt_query": "hand drawing shapes"
+    },
+    {
+      "sentence_range": [
+        8,
+        8
+      ],
+      "visual": "A split visual effect showing the hand drawing while the subject looks ahead silently.",
+      "query": "split brain concept",
+      "alt_query": "neuroscience experiment"
+    },
+    {
+      "sentence_range": [
+        9,
+        9
+      ],
+      "visual": "An abstract visualization of two glowing human brain hemispheres operating side by side.",
+      "query": "glowing brain dual",
+      "alt_query": "mind consciousness"
+    }
+  ],
+  "sources": [
+    "Sperry, American Psychologist, 1968"
+  ]
+}
