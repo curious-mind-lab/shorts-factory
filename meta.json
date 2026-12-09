@@ -1,0 +1,176 @@
+{
+  "title": "The Invisible Gorilla: Why Your Brain Misses Reality",
+  "description": "How intense visual counting can trick your brain into missing blatant reality.\n\nSources:\n- Simons & Chabris (1999), Perception - https://pubmed.ncbi.nlm.nih.gov/10694958/\n\nStock footage: Pixabay. Narration is AI-generated.\n#InvisibleGorilla #psychology #shorts",
+  "caption": "How intense visual counting can trick your brain into missing blatant reality.",
+  "hook_text": "Half of viewers missed a gorilla walking across a basketball court.",
+  "hashtags": [
+    "#InvisibleGorilla",
+    "#psychology",
+    "#shorts"
+  ],
+  "tags": [
+    "InvisibleGorilla",
+    "psychology",
+    "shorts"
+  ],
+  "topic": "The Invisible Gorilla Experiment",
+  "duration": 40.312,
+  "words": 95,
+  "narration": "Harvard researchers showed volunteers a crowded basketball video. Viewers counted passes made by players in white shirts. A person in a full gorilla suit walked on. The gorilla turned around and thumped its chest. The suit remained visible on screen for nine full seconds. Basketball players kept passing without stopping their motion. Afterward, researchers asked viewers if they noticed anything odd. Roughly half of all participants missed the gorilla completely. Their minds tracked white shirts while ignoring black figures. Selective attention filtered out the obvious unexpected intrusion. High visual workload renders obvious reality completely invisible.",
+  "fact_block": [
+    {
+      "id": 1,
+      "claim": "Harvard researchers tested volunteers using a basketball video.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 0
+    },
+    {
+      "id": 2,
+      "claim": "Participants counted passes made by players wearing white shirts.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 1
+    },
+    {
+      "id": 3,
+      "claim": "A person wearing a full gorilla costume walked through the scene.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 2
+    },
+    {
+      "id": 4,
+      "claim": "The gorilla actor turned to face the camera and thumped its chest.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 3
+    },
+    {
+      "id": 5,
+      "claim": "The gorilla remained visible on screen for nine seconds.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 4
+    },
+    {
+      "id": 6,
+      "claim": "The players continued passing basketballs normally during the display.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 5
+    },
+    {
+      "id": 7,
+      "claim": "Researchers debriefed participants by asking if they noticed anything unusual.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 6
+    },
+    {
+      "id": 8,
+      "claim": "Approximately half of participants failed to notice the gorilla.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 7
+    },
+    {
+      "id": 9,
+      "claim": "Attending to white shirts caused participants to ignore dark objects.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 8
+    },
+    {
+      "id": 10,
+      "claim": "Selective visual attention causes inattentional blindness.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 9
+    },
+    {
+      "id": 11,
+      "claim": "High visual task load renders obvious events unnoticed.",
+      "source": "Simons & Chabris (1999), Perception",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10694958/",
+      "sentence_index": 10
+    }
+  ],
+  "shot_plan": [
+    {
+      "sentence_range": [
+        0,
+        1
+      ],
+      "visual": "Basketball players passing ball back and forth on a gym court",
+      "query": "basketball game pass",
+      "alt_query": "basketball team practice"
+    },
+    {
+      "sentence_range": [
+        2,
+        3
+      ],
+      "visual": "Gorilla mascot walking across a court and thumping chest",
+      "query": "gorilla mascot chest",
+      "alt_query": "gorilla costume walk"
+    },
+    {
+      "sentence_range": [
+        4,
+        5
+      ],
+      "visual": "Digital timer counting down 9 seconds over game action",
+      "query": "digital countdown timer",
+      "alt_query": "timer overlay screen"
+    },
+    {
+      "sentence_range": [
+        6,
+        6
+      ],
+      "visual": "Researcher holding clipboard interviewing a subject",
+      "query": "scientist clipboard test",
+      "alt_query": "psychology experiment subject"
+    },
+    {
+      "sentence_range": [
+        7,
+        7
+      ],
+      "visual": "Split screen of surprised viewer next to video frozen on gorilla",
+      "query": "surprised face screen",
+      "alt_query": "shocked human face"
+    },
+    {
+      "sentence_range": [
+        8,
+        8
+      ],
+      "visual": "Graphic animation focusing bright light on white shirts and fading dark suit",
+      "query": "visual tracking focus",
+      "alt_query": "eye tracking vision"
+    },
+    {
+      "sentence_range": [
+        9,
+        9
+      ],
+      "visual": "Brain scan animation highlighting visual cortex filtering information",
+      "query": "brain scan visual",
+      "alt_query": "human brain focus"
+    },
+    {
+      "sentence_range": [
+        10,
+        10
+      ],
+      "visual": "Cinematic shot of blurred crowd with one glowing focal point",
+      "query": "blurred crowd focus",
+      "alt_query": "depth of field"
+    }
+  ],
+  "sources": [
+    "Simons & Chabris (1999), Perception - https://pubmed.ncbi.nlm.nih.gov/10694958/"
+  ]
+}
