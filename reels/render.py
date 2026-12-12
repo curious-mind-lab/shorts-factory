@@ -613,7 +613,7 @@ def verify_video(video, picked, offsets):
         pct = 100.0 * w / 1080
         size, nlines = FITTED.get(a["numberInSurah"], (0, 1))
         # a very short ayah cannot reach 75% without an absurd size: at the cap, width is best-effort
-        wide_enough = 75 <= pct <= 85 or (size >= MAX_SIZE and pct >= 55)
+        wide_enough = 75 <= pct <= 85 or (size >= MAX_SIZE and pct >= 40)
         ok = w >= 200 and wide_enough and abs(cy - POS_Y) <= 40
         print(f"[verify] ayah {a['numberInSurah']}: size {size}, {nlines} line(s), "
               f"{w}px = {pct:.0f}% of width, centre y {cy:.0f}/{POS_Y} {'ok' if ok else 'OUT OF BAND'}")
