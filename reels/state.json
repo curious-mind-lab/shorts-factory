@@ -1,5 +1,5 @@
 {
-  "order_index": 10,
+  "order_index": 11,
   "ayah_cursor": 1,
   "published": [
     {
@@ -81,6 +81,14 @@
       "video_id": "v5tcob1F518",
       "privacy": "private",
       "on": "2026-12-15"
+    },
+    {
+      "surah": 109,
+      "first_ayah": 1,
+      "last_ayah": 6,
+      "video_id": "aH6Ea7JW3ME",
+      "privacy": "private",
+      "on": "2026-12-16"
     }
   ]
 }
