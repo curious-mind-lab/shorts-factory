@@ -1,0 +1,187 @@
+{
+  "title": "The Brain Glitch That Turns Family Into Strangers",
+  "description": "How severed emotional wiring in the brain creates Capgras delusion.\n\nSources:\n- Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B - https://doi.org/10.1098/rspb.1997.0062\n\nStock footage: Pixabay. Narration is AI-generated.\n#CapgrasSyndrome #Neuroscience #Shorts",
+  "caption": "How severed emotional wiring in the brain creates Capgras delusion.",
+  "hook_text": "Brain damage made David believe his mother was an imposter.",
+  "hashtags": [
+    "#CapgrasSyndrome",
+    "#Neuroscience",
+    "#Shorts"
+  ],
+  "tags": [
+    "CapgrasSyndrome",
+    "Neuroscience",
+    "Shorts"
+  ],
+  "topic": "Capgras Delusion and Patient DS",
+  "duration": 38.178,
+  "words": 96,
+  "narration": "After a crash, David insisted his mother was an imposter. She looked identical, so his facial recognition remained intact. Yet looking at her face triggered zero emotional response. The nerve wiring between his vision and amygdala was cut. Therefore, his brain invented a double to explain the coldness. Doctors tested him by placing his mother in another room. She dialed his telephone to test his hearing pathway instead. That auditory wiring to his emotional centers was undamaged. David heard her voice through the receiver without seeing her. He recognized his real mother the moment she spoke.",
+  "fact_block": [
+    {
+      "id": 1,
+      "claim": "After a head injury from a crash, patient DS (David) insisted that his mother was an imposter.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 0
+    },
+    {
+      "id": 2,
+      "claim": "The patient acknowledged she looked exactly like his mother, demonstrating preserved conscious face recognition.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 1
+    },
+    {
+      "id": 3,
+      "claim": "Looking at familiar faces produced no autonomic galvanic skin response, indicating zero emotional arousal.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 2
+    },
+    {
+      "id": 4,
+      "claim": "The underlying anatomical cause was a disconnection between the visual temporal cortex and the amygdala.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 3
+    },
+    {
+      "id": 5,
+      "claim": "The patient's conscious intellect generated the delusion to resolve the conflict between seeing his mother and feeling no warmth.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 4
+    },
+    {
+      "id": 6,
+      "claim": "Researchers tested the auditory pathway by separating the patient and his mother into different rooms.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 5
+    },
+    {
+      "id": 7,
+      "claim": "The mother placed a phone call to him to examine whether auditory cues alone bypassed the delusion.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 6
+    },
+    {
+      "id": 8,
+      "claim": "The separate pathway linking auditory cortex to the limbic system was intact and functional.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 7
+    },
+    {
+      "id": 9,
+      "claim": "David listened to his mother's voice through the telephone without visual contact.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 8
+    },
+    {
+      "id": 10,
+      "claim": "Over the telephone, David identified her as his genuine mother with no delusion that she was an imposter.",
+      "source": "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B",
+      "url": "https://doi.org/10.1098/rspb.1997.0062",
+      "sentence_index": 9
+    }
+  ],
+  "shot_plan": [
+    {
+      "sentence_range": [
+        0,
+        0
+      ],
+      "visual": "A young man sitting in a clinic room staring suspiciously at a worried middle-aged woman.",
+      "query": "patient staring hospital",
+      "alt_query": "tense family hospital"
+    },
+    {
+      "sentence_range": [
+        1,
+        1
+      ],
+      "visual": "Close-up of the mother's face shifting slightly under clinical fluorescent lighting.",
+      "query": "mature woman face",
+      "alt_query": "concerned mother closeup"
+    },
+    {
+      "sentence_range": [
+        2,
+        2
+      ],
+      "visual": "Polygraph monitor displaying a flat, unmoving skin conductance line beside a human profile.",
+      "query": "flatline monitor",
+      "alt_query": "medical polygraph test"
+    },
+    {
+      "sentence_range": [
+        3,
+        3
+      ],
+      "visual": "3D medical animation showing a broken neural tract between the visual cortex and the amygdala.",
+      "query": "brain tract animation",
+      "alt_query": "neuron pathway severed"
+    },
+    {
+      "sentence_range": [
+        4,
+        4
+      ],
+      "visual": "Split-screen visual showing the mother beside an identical ghostly replica of herself.",
+      "query": "double exposure person",
+      "alt_query": "doppelganger silhouette"
+    },
+    {
+      "sentence_range": [
+        5,
+        5
+      ],
+      "visual": "A doctor guiding the mother through a hospital hallway into an adjacent observation room.",
+      "query": "hospital corridor walking",
+      "alt_query": "clinic observation room"
+    },
+    {
+      "sentence_range": [
+        6,
+        6
+      ],
+      "visual": "The mother dialing an old landline telephone with a focused, serious expression.",
+      "query": "woman dialing phone",
+      "alt_query": "vintage telephone call"
+    },
+    {
+      "sentence_range": [
+        7,
+        7
+      ],
+      "visual": "Brain scan animation highlighting glowing, intact auditory pathways traveling from ear to limbic system.",
+      "query": "brain auditory scan",
+      "alt_query": "audio frequency brain"
+    },
+    {
+      "sentence_range": [
+        8,
+        8
+      ],
+      "visual": "David lifting a corded telephone handset to his ear in the quiet examination room.",
+      "query": "man answering phone",
+      "alt_query": "holding telephone receiver"
+    },
+    {
+      "sentence_range": [
+        9,
+        9
+      ],
+      "visual": "David's face instantly softens into genuine relief and recognition as he speaks into the phone.",
+      "query": "relieved man smiling",
+      "alt_query": "emotional phone call"
+    }
+  ],
+  "sources": [
+    "Hirstein & Ramachandran (1997), Proceedings of the Royal Society of London B - https://doi.org/10.1098/rspb.1997.0062"
+  ]
+}
