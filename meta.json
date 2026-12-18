@@ -1,0 +1,50 @@
+{
+  "title": "تلاوة خاشعة ومريحة للأعصاب من سورة القدر",
+  "description": "استمع إلى تلاوة عذبة وهادئة تريح النفوس وتجلب السكينة.\n\n﴿بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ﴾  (١)\n﴿وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ﴾  (٢)\n﴿لَيْلَةُ ٱلْقَدْرِ خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ﴾  (٣)\n﴿تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍۢ﴾  (٤)\n﴿سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ﴾  (٥)\n\nAl-Qadr (97) — الآيات ١–٥\n\nSahih International translation:\n1. Indeed, We sent the Qur'an down during the Night of Decree.\n2. And what can make you know what is the Night of Decree?\n3. The Night of Decree is better than a thousand months.\n4. The angels and the Spirit descend therein by permission of their Lord for every matter.\n5. Peace it is until the emergence of dawn.\n\nالنص القرآني: AlQuran Cloud (quran-uthmani) · التلاوة: مشاري راشد العفاسي\n#سورة_القدر #قرآن_كريم #تلاوة_خاشعة #قرآن",
+  "tags": [
+    "سورة القدر",
+    "قرآن كريم",
+    "تلاوة خاشعة",
+    "تلاوات قصيرة",
+    "صوت جميل",
+    "قرآن",
+    "طمأنينة",
+    "تلاوة هادئة",
+    "مقاطع قرآنية",
+    "استماع للقرآن"
+  ],
+  "line_ar": "استمع إلى تلاوة عذبة وهادئة تريح النفوس وتجلب السكينة.",
+  "hashtags": [
+    "#سورة_القدر",
+    "#قرآن_كريم",
+    "#تلاوة_خاشعة",
+    "#قرآن"
+  ],
+  "surah": 97,
+  "surah_name_ar": "سُورَةُ القَدۡرِ",
+  "surah_name_en": "Al-Qadr",
+  "ayah_first": 1,
+  "ayah_last": 5,
+  "ayah_numbers_global": [
+    6126,
+    6127,
+    6128,
+    6129,
+    6130
+  ],
+  "ayah_text": [
+    "بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ",
+    "وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ",
+    "لَيْلَةُ ٱلْقَدْرِ خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ",
+    "تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍۢ",
+    "سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ"
+  ],
+  "duration": 38.5,
+  "background": "moon clouds",
+  "reciter": "ar.alafasy",
+  "audio_source": "cdn-128k",
+  "text_source": "api.alquran.cloud surah/97/quran-uthmani",
+  "translation_source": "api.alquran.cloud surah/97/en.sahih",
+  "metadata_source": "gemini:gemini-3.5-flash",
+  "built_at": "2026-12-18T18:38:50Z"
+}
