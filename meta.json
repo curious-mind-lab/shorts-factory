@@ -1,0 +1,188 @@
+{
+  "title": "The Woman Whose Hands Fought Each Other",
+  "description": "A severed nerve bridge caused two brain hemispheres to compete for physical control.\n\nSources:\n- Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)\n- National Institute of Neurological Disorders and Stroke (2023)\n\nStock footage: Pixabay. Narration is AI-generated.\n#AlienHandSyndrome #neurology #psychology",
+  "caption": "A severed nerve bridge caused two brain hemispheres to compete for physical control.",
+  "hook_text": "Karen's left hand kept unbuttoning clothes her right hand buttoned.",
+  "hashtags": [
+    "#AlienHandSyndrome",
+    "#neurology",
+    "#psychology"
+  ],
+  "tags": [
+    "AlienHandSyndrome",
+    "neurology",
+    "psychology"
+  ],
+  "topic": "Alien Hand Syndrome",
+  "duration": 39.13,
+  "words": 93,
+  "narration": "After surgery, Karen noticed her left hand acting alone. Her right hand buttoned up her shirt every morning. Her left hand reached over and unbuttoned it. She caught her left hand putting out her lit cigarettes. Surgeons had severed her corpus callosum to stop seizures. This nerve bridge normally lets both brain hemispheres communicate. Without it, her right hemisphere controlled her left hand independently. The left hand executed full actions against her conscious will. Doctors diagnosed her with alien hand syndrome in medical reports. Her right brain was literally fighting her left brain.",
+  "fact_block": [
+    {
+      "id": 1,
+      "claim": "Karen experienced involuntary autonomous movement in her left hand following brain surgery.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 0
+    },
+    {
+      "id": 2,
+      "claim": "The patient used her right hand to button her shirt.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 1
+    },
+    {
+      "id": 3,
+      "claim": "The patient's left hand repeatedly unbuttoned her shirt while her right hand was buttoning it.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 2
+    },
+    {
+      "id": 4,
+      "claim": "The patient's left hand actively extinguished cigarettes lit by her right hand.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 3
+    },
+    {
+      "id": 5,
+      "claim": "Surgeons performed a corpus callosotomy to treat severe epileptic seizures.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 4
+    },
+    {
+      "id": 6,
+      "claim": "The corpus callosum connects the left and right cerebral hemispheres to allow interhemispheric communication.",
+      "source": "National Institute of Neurological Disorders and Stroke (2023)",
+      "url": "",
+      "sentence_index": 5
+    },
+    {
+      "id": 7,
+      "claim": "Severing callosal connections allows the right hemisphere to initiate motor controls independently of left-hemisphere awareness.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 6
+    },
+    {
+      "id": 8,
+      "claim": "Alien hand syndrome causes complex, goal-directed physical movements that counter the person's conscious intent.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 7
+    },
+    {
+      "id": 9,
+      "claim": "Physicians formally diagnosed the condition as alien hand syndrome.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 8
+    },
+    {
+      "id": 10,
+      "claim": "Disconnecting the hemispheres creates intermanual conflict where the right and left brain act in opposition.",
+      "source": "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+      "url": "",
+      "sentence_index": 9
+    }
+  ],
+  "shot_plan": [
+    {
+      "sentence_range": [
+        0,
+        0
+      ],
+      "visual": "Close-up shot of a woman looking confused at her left hand moving on its own across a table.",
+      "query": "woman sitting hands",
+      "alt_query": "hand moving solo"
+    },
+    {
+      "sentence_range": [
+        1,
+        1
+      ],
+      "visual": "Macro shot of a right hand neatly buttoning up a white dress shirt collar.",
+      "query": "buttoning dress shirt",
+      "alt_query": "hand buttoning shirt"
+    },
+    {
+      "sentence_range": [
+        2,
+        2
+      ],
+      "visual": "A left hand reaches into frame and pulls open the freshly fastened shirt buttons.",
+      "query": "unbuttoning shirt",
+      "alt_query": "hands fighting shirt"
+    },
+    {
+      "sentence_range": [
+        3,
+        3
+      ],
+      "visual": "A left hand abruptly grabs an lit cigarette from an ashtray and stubbing it out.",
+      "query": "putting out cigarette",
+      "alt_query": "hand in ashtray"
+    },
+    {
+      "sentence_range": [
+        4,
+        4
+      ],
+      "visual": "Medical animation showing a surgical tool severing nerve fiber bundles in a brain model.",
+      "query": "brain surgery animation",
+      "alt_query": "medical brain scan"
+    },
+    {
+      "sentence_range": [
+        5,
+        5
+      ],
+      "visual": "3D render highlighting the corpus callosum nerve tract bridging the left and right hemispheres.",
+      "query": "corpus callosum brain",
+      "alt_query": "brain nerve pathways"
+    },
+    {
+      "sentence_range": [
+        6,
+        6
+      ],
+      "visual": "Split graphic showing right brain lighting up and triggering left arm muscle contractions.",
+      "query": "brain hemisphere glow",
+      "alt_query": "neural activity brain"
+    },
+    {
+      "sentence_range": [
+        7,
+        7
+      ],
+      "visual": "Over-the-shoulder view of a woman staring in frustration as her hand picks up objects against her choice.",
+      "query": "frustrated woman table",
+      "alt_query": "involuntary hand movement"
+    },
+    {
+      "sentence_range": [
+        8,
+        8
+      ],
+      "visual": "Vintage medical case file document with official clinical diagnosis typed on yellowed paper.",
+      "query": "medical record report",
+      "alt_query": "clinical file paper"
+    },
+    {
+      "sentence_range": [
+        9,
+        9
+      ],
+      "visual": "High-contrast brain diagram showing opposing signals firing down opposite sides of the spinal cord.",
+      "query": "brain signals conflict",
+      "alt_query": "two brain halves"
+    }
+  ],
+  "sources": [
+    "Feinberg et al., Journal of Neurology, Neurosurgery, and Psychiatry (1992)",
+    "National Institute of Neurological Disorders and Stroke (2023)"
+  ]
+}
