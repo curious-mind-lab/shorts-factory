@@ -1,6 +1,6 @@
 {
-  "order_index": 20,
-  "ayah_cursor": 10,
+  "order_index": 21,
+  "ayah_cursor": 1,
   "published": [
     {
       "surah": 1,
@@ -193,6 +193,14 @@
       "video_id": "lebM6znTH5Y",
       "privacy": "private",
       "on": "2026-12-29"
+    },
+    {
+      "surah": 93,
+      "first_ayah": 10,
+      "last_ayah": 11,
+      "video_id": "8rUkUc2irfg",
+      "privacy": "private",
+      "on": "2026-12-30"
     }
   ]
 }
