@@ -1,0 +1,176 @@
+{
+  "title": "How Fake Surgery Healed Real Knee Pain",
+  "description": "A landmark trial revealed how powerful surgical placebos can be for joint pain.\n\nSources:\n- Moseley et al., New England Journal of Medicine, 2002 - https://www.nejm.org/doi/full/10.1056/NEJMoa013259\n\nStock footage: Pixabay. Narration is AI-generated.\n#PlaceboEffect #psychology #shorts",
+  "caption": "A landmark trial revealed how powerful surgical placebos can be for joint pain.",
+  "hook_text": "Fake knee surgery relieved severe pain as well as real operations.",
+  "hashtags": [
+    "#PlaceboEffect",
+    "#psychology",
+    "#shorts"
+  ],
+  "tags": [
+    "PlaceboEffect",
+    "psychology",
+    "shorts"
+  ],
+  "topic": "The Placebo Effect in Knee Surgery (Moseley et al. 2002)",
+  "duration": 40.314,
+  "words": 94,
+  "narration": "Surgeons made fake incisions on patients with damaged knees. They sedated one hundred eighty people with severe arthritis. One group received actual joint scraping surgery. Another group only received shallow skin cuts. Doctors spliced tape audio to simulate surgical tool sounds. Fake patients never knew their knees remained untouched inside. Yet all three groups reported equal pain relief. Fake surgery patients walked and climbed stairs just as well. Their improvements lasted for two full years of tracking. Expectation alone triggered the physical recovery process. Believing in the cure rewrote the body's perception of pain.",
+  "fact_block": [
+    {
+      "id": 1,
+      "claim": "Surgeons performed fake knee surgery using skin incisions on osteoarthritis patients.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 0
+    },
+    {
+      "id": 2,
+      "claim": "The trial evaluated 180 patients with severe knee osteoarthritis under sedation.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 1
+    },
+    {
+      "id": 3,
+      "claim": "One experimental group received real arthroscopic joint scraping or lavage.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 2
+    },
+    {
+      "id": 4,
+      "claim": "The placebo group received only shallow skin incisions without internal joint intervention.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 3
+    },
+    {
+      "id": 5,
+      "claim": "Surgical tool sounds were played during sham operations to maintain patient blinding.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 4
+    },
+    {
+      "id": 6,
+      "claim": "Sham surgery patients remained unaware that no internal procedure occurred.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 5
+    },
+    {
+      "id": 7,
+      "claim": "All three treatment groups reported equivalent reductions in knee pain.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 6
+    },
+    {
+      "id": 8,
+      "claim": "Objective functional outcomes like walking speed and stair climbing improved equally across groups.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 7
+    },
+    {
+      "id": 9,
+      "claim": "Pain relief and functional gains persisted throughout the two-year follow-up period.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 8
+    },
+    {
+      "id": 10,
+      "claim": "Psychological expectation of surgery drove the physical pain relief response.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 9
+    },
+    {
+      "id": 11,
+      "claim": "Placebo surgical intervention altered neurological pain perception without structural repair.",
+      "source": "Moseley et al., New England Journal of Medicine, 2002",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa013259",
+      "sentence_index": 10
+    }
+  ],
+  "shot_plan": [
+    {
+      "sentence_range": [
+        0,
+        1
+      ],
+      "visual": "Close-up of a surgeon marking incision lines on a patient's knee under operating room lights.",
+      "query": "knee surgery incision",
+      "alt_query": "operating room knee"
+    },
+    {
+      "sentence_range": [
+        2,
+        3
+      ],
+      "visual": "Split view comparing surgical tools scraping a joint model against scalpel making a tiny skin mark.",
+      "query": "scalpel skin cut",
+      "alt_query": "surgery tools joint"
+    },
+    {
+      "sentence_range": [
+        4,
+        5
+      ],
+      "visual": "Surgeon holding medical instruments while audio equipment plays mechanical splashing sounds.",
+      "query": "surgeon holding tools",
+      "alt_query": "hospital audio tape"
+    },
+    {
+      "sentence_range": [
+        6,
+        6
+      ],
+      "visual": "Three patient charts showing identical declining pain graphs side by side.",
+      "query": "medical chart graph",
+      "alt_query": "patient recovery chart"
+    },
+    {
+      "sentence_range": [
+        7,
+        7
+      ],
+      "visual": "A patient walking confidently up a flight of stairs in a physical therapy clinic.",
+      "query": "walking up stairs",
+      "alt_query": "knee rehab walking"
+    },
+    {
+      "sentence_range": [
+        8,
+        8
+      ],
+      "visual": "A calendar turning through multiple months up to two full years.",
+      "query": "calendar pages turning",
+      "alt_query": "time lapse calendar"
+    },
+    {
+      "sentence_range": [
+        9,
+        9
+      ],
+      "visual": "Animated glowing neural pathways transmitting signals from brain to knee joint.",
+      "query": "brain nerve signals",
+      "alt_query": "neural network brain"
+    },
+    {
+      "sentence_range": [
+        10,
+        10
+      ],
+      "visual": "A person smiling while stretching their knee naturally without discomfort.",
+      "query": "happy patient knee",
+      "alt_query": "person bending knee"
+    }
+  ],
+  "sources": [
+    "Moseley et al., New England Journal of Medicine, 2002 - https://www.nejm.org/doi/full/10.1056/NEJMoa013259"
+  ]
+}
